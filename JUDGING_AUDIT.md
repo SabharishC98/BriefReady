@@ -2,17 +2,17 @@
 
 31 December 2026 · Team Delulu · Sabharish C
 
-This is an engineering estimate using the five weights supplied by the participant. A judge must be able to open the tested revision for the product scores to be meaningful. An inaccessible demo may block assessment altogether. The public repository was checked earlier in the build window. The review branch keeps this revision separate from main.
+This is an engineering estimate using the five weights supplied by the participant. A judge must be able to open the tested revision for the product scores to be meaningful. An inaccessible demo may block assessment altogether. The public repository was checked earlier in the build window. The tested revision is now on main. [Open the public release](https://briefready-wheat-three.vercel.app). The scores below predate deployment.
 
 ## Current estimate · 90/100
 
 | Criterion | Previous | Current | Evidence and remaining risk |
 |---|---:|---:|---|
-| Product completeness | 21/25 | 23/25 | Optional encrypted recovery covers reopening, editing, locking, deletion and expiry. The portable edition works without a key. No public app URL has been verified. |
+| Product completeness | 21/25 | 23/25 | Optional encrypted recovery covers reopening, editing, locking, deletion and expiry. The portable edition works without a key. Public access was pending at scoring time. |
 | Progress against the proposal | 17/20 | 17/20 | All three differentiators and the 30-request evaluation are implemented. Neither a hosted demonstration nor the planned five-freelancer comparison is complete. |
 | Reliability | 17/20 | 18/20 | Added tests for damaged and stale drafts, ambiguous dates, qualified lists, unrelated approvals and storage failures. English heuristics and device variability remain risks. |
 | Usability and fit | 16/20 | 18/20 | Added keyboard skip links, visible focus, dialog focus return, source navigation, forced colours, reduced motion and recovery. No measured freelancer outcomes, screen reader test or physical phone result. |
-| Documentation and roadmap | 14/15 | 14/15 | Updated the report, recovery instructions, release evidence and repeatable tests. A verified public demonstration is still missing. |
+| Documentation and roadmap | 14/15 | 14/15 | Updated the report, recovery instructions, release evidence and repeatable tests. Public verification followed this estimate. |
 
 The previous score was 85. The five additional points reflect implemented, tested changes. A score of 95 would require stronger delivery and user evidence than the current record supports.
 
@@ -40,11 +40,11 @@ Compared with BriefReady_Project_Brief_Review.pdf dated 29 December and BriefRea
 | Gemini, preview and human control | Local-first analysis, optional masked request, server-side validation, manual fallback and no automatic sending | See TESTING.md for the earlier live checks and current mocked and keyless journeys. |
 | Thirty labelled synthetic requests | Existing single-message fixtures plus 30 multi-step scripts with two tracked items each | Run node tests/proposal-audit.mjs. See reports/proposal-audit.txt. |
 | Five freelancer comparisons | Protocol prepared, zero participants tested | See PILOT.md. Do not present automated runs as user feedback. |
-| Hosted review and public code | Public base repository and separate review branch, no verified public app link | Follow SUBMISSION.md when publication is authorized. |
+| Hosted review and public code | Public main and signed-out Vercel demo verified | See [release evidence](SUBMISSION.md). |
 
 ## Highest risks before judging
 
-1. A judge opening the remote base may see older behaviour. Before any submission, compare the published revision, final report and deployed build. Verify the demo signed out. Development freeze is 2 January 2027 at 08:00 IST.
+1. Recheck public links before submission. The verified application revision is 00505cd.
 2. The benefit remains a hypothesis. A small consented pilot would establish whether scenarios actually help freelancers settle handover. Report all failures and partial results.
 3. Use an unfamiliar request in the demo. Show exactly how to correct a missed phrase and leave an ambiguous item open. Never promise arbitrary-language understanding.
 4. Review any private record before sharing it. The record quotes original text, including neighbouring conditions and potentially personal details. The ordinary brief and checklist omit this evidence appendix.

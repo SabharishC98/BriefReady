@@ -4,7 +4,13 @@
 
 ## Latest verification · 31 December 2026 IST
 
-[Review branch](https://github.com/SabharishC98/BriefReady/tree/review/briefready-recovery-accessibility) · This revision is separate from main. The production tests use a loopback server. A public demo URL remains unverified.
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 00505cd](https://github.com/SabharishC98/BriefReady/commit/00505cda3f03fdc48d6aafb92003c16ebbfd9cf4)
+
+At 16:27 IST, the public site returned HTTP 200 without sign-in. Chrome passed 16 workflow and 10 stress cases. Firefox passed 10 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
+
+Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. After consent, the real endpoint returned HTTP 503 and local review continued.
+
+### Separate local and offline results
 
 | Check | Passed |
 |---|---:|
@@ -59,7 +65,7 @@ To repeat, start the production server on loopback with an empty Gemini key, set
 
 ## Historical regression pass · 31 December 2026 IST
 
-[BriefReady on GitHub](https://github.com/SabharishC98/BriefReady) is public per the participant. Results apply to this working tree. Signed-out access and the remote revision were not checked.
+The following historical checks predate the release. See the public verification above for current access and results.
 
 | Check | Result |
 |---|---|
@@ -85,7 +91,7 @@ Cloud Linux, Node 24.24.0, npm 11.21.3, Chromium 158.0.8127.0. All messages were
 | Standalone HTML over file URL | 6 | 0 | 0 | reports/standalone.txt |
 | Total checks | 67 | 0 | 0 | reports/build.txt also records typecheck, HTML generation and webpack |
 
-**Two external checks not run** — live Gemini inference (no API key) and signed-out public demo verification (no public deployment authorised). The repository has not been published or checked for judge access. No feedback from freelancers, independent human review, physical phone, screen reader or cross-browser results are claimed. Viewport testing uses headless Chromium.
+**Historical baseline before deployment** — live Gemini inference (no API key) and signed-out public demo verification (no public deployment authorised). The repository has not been published or checked for judge access. No feedback from freelancers, independent human review, physical phone, screen reader or cross-browser results are claimed. Viewport testing uses headless Chromium.
 
 ## What was measured
 

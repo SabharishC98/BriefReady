@@ -4,13 +4,21 @@ MeetAndHack final round · Team Delulu · Sabharish C (solo)
 
 A freelancer can paste a request, check what the client actually said and copy a brief, checklist and four priority questions before quoting. An exact quote proves that the words occur. The reviewer decides what they commit the team to.
 
-**Try it now.** Extract the ZIP and open **BriefReady.html** in a current desktop browser. No account, API key, internet connection or install is needed. This portable edition uses the same review engine and editor as the Next.js site. The optional Gemini button is only in Next.js. By default the review clears on refresh. Copy your work or opt in to encrypted recovery before leaving.
+**[Try BriefReady online](https://briefready-wheat-three.vercel.app)** without an account or API key. Choose **Studio website** and **Review request**. Approve “No online payments.” and open **Brief & checklist** to see the exclusion. [Read the four-page report](BriefReady_Final.pdf).
+
+**Offline edition.** Extract the ZIP and open **BriefReady.html** in a current desktop browser. No account, API key, internet connection or install is needed. This portable edition uses the same review engine and editor as the Next.js site. The optional Gemini button is only in Next.js. By default the review clears on refresh. Copy your work or opt in to encrypted recovery before leaving.
 
 [Judging audit and proposal comparison](JUDGING_AUDIT.md) · [Five-freelancer pilot protocol](PILOT.md)
 
 ## Latest verification · 31 December 2026 IST
 
-[Review branch](https://github.com/SabharishC98/BriefReady/tree/review/briefready-recovery-accessibility) · This revision is separate from main. The production tests use a loopback server. A public demo URL remains unverified.
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 00505cd](https://github.com/SabharishC98/BriefReady/commit/00505cda3f03fdc48d6aafb92003c16ebbfd9cf4)
+
+At 16:27 IST, the public site returned HTTP 200 without sign-in. Chrome passed 16 workflow and 10 stress cases. Firefox passed 10 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
+
+Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. After consent, the real endpoint returned HTTP 503 and local review continued.
+
+### Separate local and offline results
 
 | Check | Passed |
 |---|---:|
@@ -109,7 +117,7 @@ For optional assistance, copy .env.example to .env.local and set GEMINI_API_KEY 
 
 The endpoint treats input as untrusted data. It rejects cross-site browser requests, checks consent, validates structured candidates (`category`, `claim`, `quote`, `context`, `polarity`, `certainty`, `relatedDeliverable`), and discards invented quotes. `maskWithMap` maps masked quotes back to exact unmasked source offsets. React renders text, never client HTML. Gemini can suggest structured candidates and categories, but it cannot approve a fact. On missing key, timeout, invalid output or upstream error the local editor remains usable. Consent is a UI control. Public callers can construct requests, so keep the key unset on a public demo unless spend caps and host rate controls are in place.
 
-To publish yourself during the event, import the existing repository into Vercel, choose the directory containing package.json, the Next.js preset and Node 24. Use npm ci and npm run build. Enable signed-out access to the production URL. Check the actual URL from a private window, including a second review. See SUBMISSION.md for the remaining gates. No repository, deployment or submission was created by the assistant.
+The Vercel release uses the Next.js production build from a clean Git archive. It excludes .env.local. To reproduce it, run npm ci and npm run build. See [release checks](SUBMISSION.md).
 
 ## Changes from Round 1 and known limits
 
