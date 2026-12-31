@@ -24,3 +24,9 @@ Score success only if the final statement correctly identifies whether files are
 | P5 | A ordinary | B scenario | | | |
 
 Report successes over completed tasks per condition, withdrawals, failures, and any order effect. Describe the findings as exploratory. Five participants cannot establish a population-wide effect.
+
+## Device and assistive technology checks to record separately
+
+Record the device, operating system, browser and assistive technology version. On a physical phone, open Studio website, approve the payment exclusion and paste both copies into a blank note. Verify that rotation and the on-screen keyboard leave the review actions reachable. Enable recovery with synthetic content, reload, restore and delete.
+
+With NVDA or VoiceOver, navigate headings and skip links, read a source quote, close the dialog and verify focus returns. Apply a contradictory reply. Record whether the conflict and the updated approval count are announced and whether the copied scope matches the review. Record each blocked step and any workaround. These are planned checks.

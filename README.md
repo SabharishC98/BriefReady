@@ -12,23 +12,25 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 ## Latest verification · 31 December 2026 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 00505cd](https://github.com/SabharishC98/BriefReady/commit/00505cda3f03fdc48d6aafb92003c16ebbfd9cf4)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 2fddb29](https://github.com/SabharishC98/BriefReady/commit/2fddb29b2b6a7508d9d89b3fca9418d9cd0c49e0)
 
-At 16:27 IST, the public site returned HTTP 200 without sign-in. Chrome passed 16 workflow and 10 stress cases. Firefox passed 10 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
+The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
 
-Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. After consent, the real endpoint returned HTTP 503 and local review continued.
+Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. The entry screen explains local-only mode and hides the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
 
 ### Separate local and offline results
 
 | Check | Passed |
 |---|---:|
 | TypeScript, offline generation and production build | All three |
-| Vitest | 173/173 |
+| Vitest | 177/177 |
 | Scripted proposal audit | 30/30 |
-| Existing Chrome browser suite, production and standalone | 16/16 and 12/12 |
-| Stress suite on Chrome, Edge and Firefox, production and standalone | 10/10 and 9/9 per browser |
+| Existing Chrome browser suite, production and standalone | 15/15 and 12/12 |
+| Stress suite on Chrome, Edge and Firefox, production and standalone | 12/12 and 11/11 per browser |
 
-The 85 passing browser cases include repeated scenarios on different browsers and editions. Mobile checks used emulation. No physical phone was available. Live Gemini returned four source-matched candidates on a synthetic museum request. See [test evidence](TESTING.md) for the scope and timing of the checks.
+The 96 local browser cases include 51 on loopback and 45 offline with repeated scenarios. Mobile tests used emulation. Configured Gemini paths used mocks in this pass. Earlier live API evidence is recorded separately in [TESTING.md](TESTING.md).
+
+For the pottery studio request, both exports retain online booking and the £2,400 project budget. The conditional £100 deposit threshold and launch date stay out of confirmed scope. The Questions tab still suggests missing details. The exported open decisions cover only unresolved review items.
 
 Composite extraction checks the gaps between matches and keeps unfamiliar list items available for review. For example, a contact form, donor directory and wheelchair access map can be reviewed independently. After “Remove login.”, dismiss the superseded login decision and approve the removal. Search stays confirmed. Exclusions are listed separately in the checklist.
 
@@ -113,7 +115,7 @@ Use CHROMIUM_PATH only to select an existing compatible Chromium executable. Omi
 
 Data consists of pasted request and reply text. Gemini is the only runtime service integration. No database, account, analytics, remote fonts or automatic messages. Local mode makes no analysis request. The app does not log request bodies. Hosting infrastructure and Google may process metadata or retain data under their own policies.
 
-For optional assistance, copy .env.example to .env.local and set GEMINI_API_KEY privately. GEMINI_MODEL defaults to gemini-3.1-flash-lite. Restart the server. Never use a NEXT_PUBLIC_ key. Only **Use Gemini** followed by explicit consent sends the displayed email/phone-masked request to the server and then Google. Replies stay local. Masking is heuristic and can miss identifiers or obscure numbers. Remove sensitive details before sharing. See [Google terms](https://ai.google.dev/gemini-api/terms).
+For optional assistance, copy .env.example to .env.local and set GEMINI_API_KEY privately. GEMINI_MODEL defaults to gemini-3.1-flash-lite. Rebuild and restart after changing key availability. The generated page receives only an availability flag. Never use a NEXT_PUBLIC_ key. Only **Use Gemini** followed by explicit consent sends the displayed email/phone-masked request to the server and then Google. Replies stay local. Masking is heuristic and can miss identifiers or obscure numbers. Remove sensitive details before sharing. See [Google terms](https://ai.google.dev/gemini-api/terms).
 
 The endpoint treats input as untrusted data. It rejects cross-site browser requests, checks consent, validates structured candidates (`category`, `claim`, `quote`, `context`, `polarity`, `certainty`, `relatedDeliverable`), and discards invented quotes. `maskWithMap` maps masked quotes back to exact unmasked source offsets. React renders text, never client HTML. Gemini can suggest structured candidates and categories, but it cannot approve a fact. On missing key, timeout, invalid output or upstream error the local editor remains usable. Consent is a UI control. Public callers can construct requests, so keep the key unset on a public demo unless spend caps and host rate controls are in place.
 

@@ -4,29 +4,35 @@
 
 ## Latest verification · 31 December 2026 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 00505cd](https://github.com/SabharishC98/BriefReady/commit/00505cda3f03fdc48d6aafb92003c16ebbfd9cf4)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 2fddb29](https://github.com/SabharishC98/BriefReady/commit/2fddb29b2b6a7508d9d89b3fca9418d9cd0c49e0)
 
-At 16:27 IST, the public site returned HTTP 200 without sign-in. Chrome passed 16 workflow and 10 stress cases. Firefox passed 10 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
+The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
 
-Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. After consent, the real endpoint returned HTTP 503 and local review continued.
+Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. The entry screen explains local-only mode and hides the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
 
 ### Separate local and offline results
 
 | Check | Passed |
 |---|---:|
 | TypeScript, offline generation and production build | All three |
-| Vitest | 173/173 |
+| Vitest | 177/177 |
 | Scripted proposal audit | 30/30 |
-| Existing Chrome browser suite, production and standalone | 16/16 and 12/12 |
-| Stress suite on Chrome, Edge and Firefox, production and standalone | 10/10 and 9/9 per browser |
+| Existing Chrome browser suite, production and standalone | 15/15 and 12/12 |
+| Stress suite on Chrome, Edge and Firefox, production and standalone | 12/12 and 11/11 per browser |
 
-The 85 passing browser cases include repeated scenarios on different browsers and editions. Mobile checks used emulation. No physical phone was available. Live Gemini returned four source-matched candidates on a synthetic museum request. See [test evidence](TESTING.md) for the scope and timing of the checks.
+The 96 local browser cases include 51 on loopback and 45 offline with repeated scenarios. Mobile tests used emulation. Configured Gemini paths used mocks in this pass. Earlier live API evidence is recorded separately in [TESTING.md](TESTING.md).
 
-### Recovery, accessibility and complex requests · latest pass
+For the pottery studio request, both exports retain online booking and the £2,400 project budget. The conditional £100 deposit threshold and launch date stay out of confirmed scope. The Questions tab still suggests missing details. The exported open decisions cover only unresolved review items.
+
+### Conditional scope and exports
+
+Three new unit cases failed before the change. Four new cases now cover two threshold examples, a disputed feature and a tentative instruction. Two new browser cases compare the copied brief and checklist against the visible scope and check the unresolved section. Public runs allow 15 seconds for browser operations. An initial sandbox loopback connection failed. The rerun on a reachable loopback server passed. Keyless tests probe the endpoint separately, while configured local builds exercise three mocked provider paths.
+
+### Earlier recovery and accessibility pass
 
 The previous judging build passed 138 Vitest cases. This pass adds 30 parsing and 5 encrypted-storage cases. Fifteen of the first 19 parsing probes failed before the fixes. Later probes added invalid neighbouring dates, budget exclusions, priced features, inline and unbulleted headings, and additional leading conditions. The final suite passed 173/173. The proposal audit was rerun independently.
 
-The 85 standard browser cases above exclude these additional checks.
+The earlier 85 standard browser cases exclude these additional checks.
 
 - The recovery workflow passed on Chrome, Edge and Firefox on loopback and over file URLs. Recovery verifies opt-in, ciphertext, passphrase failure, restored evidence and question edits, checklist completion, manual lock, competing tabs, deletion, quota failures, unavailable storage and no outbound POST during the synthetic workflow. Use one editing tab. The change detector is not a collaborative editing protocol.
 - Chrome ran axe-core 4.14.1 on entry, guide, recovery, evidence, source dialog, reply, comparisons, questions and the reviewed document in both editions. The baseline flagged seven source labels. The final runs reported no violations under the selected WCAG A/AA tags. Keyboard checks covered skip navigation, Escape focus return, section focus and forced-colour reflow at 320 pixels. This is automated evidence only. It cannot establish full WCAG conformance or screen reader usability.

@@ -1,31 +1,22 @@
-# BriefReady · Judging audit
+# BriefReady · Evidence for the five judging criteria
 
 31 December 2026 · Team Delulu · Sabharish C
 
-This is an engineering estimate using the five weights supplied by the participant. A judge must be able to open the tested revision for the product scores to be meaningful. An inaccessible demo may block assessment altogether. The public repository was checked earlier in the build window. The tested revision is now on main. [Open the public release](https://briefready-wheat-three.vercel.app). The scores below predate deployment.
+[Try the public app](https://briefready-wheat-three.vercel.app) · [Read the report](BriefReady_Final.pdf) · [Review test results](TESTING.md)
 
-## Current estimate · 90/100
+| Criterion | Evidence to inspect |
+|---|---|
+| Product completeness (25) | Paste a request, approve exact excerpts, compare acceptance scenarios, review a reply and copy both documents. Encrypted draft recovery is optional. |
+| Progress against the original proposal (20) | The table below maps commitments to demonstrations and explicitly identifies the outstanding freelancer study. |
+| Reliability under normal use (20) | Tests cover contradictions, preserved approvals, exact copied text, conditional thresholds, quota failures and concurrent tabs. Complex English still requires judgement. |
+| Usability and real-world fit (20) | Keyboard navigation, touch emulation and automated accessibility checks cover the review flow. Physical devices, screen readers and real quoting outcomes need human evaluation. |
+| Documentation and roadmap (15) | The README covers setup, architecture, privacy and contributions. The report shows both exports. The roadmap below defines acceptance tests. |
 
-| Criterion | Previous | Current | Evidence and remaining risk |
-|---|---:|---:|---|
-| Product completeness | 21/25 | 23/25 | Optional encrypted recovery covers reopening, editing, locking, deletion and expiry. The portable edition works without a key. Public access was pending at scoring time. |
-| Progress against the proposal | 17/20 | 17/20 | All three differentiators and the 30-request evaluation are implemented. Neither a hosted demonstration nor the planned five-freelancer comparison is complete. |
-| Reliability | 17/20 | 18/20 | Added tests for damaged and stale drafts, ambiguous dates, qualified lists, unrelated approvals and storage failures. English heuristics and device variability remain risks. |
-| Usability and fit | 16/20 | 18/20 | Added keyboard skip links, visible focus, dialog focus return, source navigation, forced colours, reduced motion and recovery. No measured freelancer outcomes, screen reader test or physical phone result. |
-| Documentation and roadmap | 14/15 | 14/15 | Updated the report, recovery instructions, release evidence and repeatable tests. Public verification followed this estimate. |
+## Try a conditional booking request
 
-The previous score was 85. The five additional points reflect implemented, tested changes. A score of 95 would require stronger delivery and user evidence than the current record supports.
+> Build a booking site for our pottery studio. Include online booking but no deposits unless the workshop costs over £100. We can spend £2,400 including VAT. Launch by 14 May only if photos arrive by 1 May.
 
-## Historical estimate before recovery and accessibility work
-
-| Criterion | Before | After | Evidence and deductions |
-|---|---:|---:|---|
-| Product completeness | 19/25 | 21/25 | The keyless workflow covers intake, evidence, questions, decisions, reply review and separate copy actions. The evidence record now traces claims to exact locations. No working public app URL is verified. Closing a tab loses the review. |
-| Progress against the proposal | 16/20 | 17/20 | All three proposed improvements work. The new 30-request audit measures changes through reconciliation. Deployment and the planned five-person trial remain outstanding. |
-| Reliability under normal use | 15/20 | 17/20 | Refreshed tests cover filtered replies, late-content rules, unchanged approvals and conflict resolution. Limited English patterns can miss aliases, multi-project boundaries and complex exceptions. No physical-device result. |
-| Usability and real-world fit | 14/20 | 16/20 | Replies now show what reopened, disputes link back to evidence, and print and app examples match their context. Human usefulness, time savings and accessibility with assistive technology remain unmeasured. |
-| Documentation and roadmap | 11/15 | 14/15 | The four-page PDF, reproducible checks, roadmap and traceability table now match. The final public revision and demo links cannot yet be compared with the tested build. |
-| **Total** | **75/100** | **85/100** | The sum is a review estimate. It does not predict eligibility or placement. |
+Approve the site, booking and budget. Compare the two copies. The £100 threshold describes the deposit policy. The £2,400 figure is the project budget. The deposit rule and launch date stay open until clarified. Missing categories remain available in Questions.
 
 ## What changed against the actual proposal
 
@@ -44,7 +35,7 @@ Compared with BriefReady_Project_Brief_Review.pdf dated 29 December and BriefRea
 
 ## Highest risks before judging
 
-1. Recheck public links before submission. The verified application revision is 00505cd.
+1. Recheck public links before submission. Use the application revision linked from the README.
 2. The benefit remains a hypothesis. A small consented pilot would establish whether scenarios actually help freelancers settle handover. Report all failures and partial results.
 3. Use an unfamiliar request in the demo. Show exactly how to correct a missed phrase and leave an ambiguous item open. Never promise arbitrary-language understanding.
 4. Review any private record before sharing it. The record quotes original text, including neighbouring conditions and potentially personal details. The ordinary brief and checklist omit this evidence appendix.
