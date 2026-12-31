@@ -46,6 +46,9 @@ export type Fact = {
   relatedDeliverable?: string;
   milestone?: string;
   claim?: string;
+  reopenedBy?: number;
+  operation?: string;
+  certainty?: Suggestion["certainty"];
 };
 export type Review = { sources: string[]; facts: Fact[] };
 export const samples = [
@@ -92,7 +95,9 @@ export function maskWithMap(text: string): {
   resolveQuote: (quote: string) => { quote: string; start: number } | null;
 } {
   const masked = mask(text);
-  function resolveQuote(quote: string): { quote: string; start: number } | null {
+  function resolveQuote(
+    quote: string,
+  ): { quote: string; start: number } | null {
     const q = quote.trim();
     if (!q) return null;
     const direct = text.indexOf(q);
@@ -136,7 +141,7 @@ const vague =
 const placeholder =
   /\b(examples?|insert|placeholder|sample|your (?:company|name)|tbd|tbc|lorem ipsum|for instance|such as|to be confirmed)\b|e\.g\.?|\[.*?\]|\{.*?\}|_{2,}|<[^>]+>/i;
 const maybe =
-  /\b(maybe|would|if we|may(?= [a-z])|hope|thinking|potentially|undecided|not sure|tbc|wish|if time permits|can we|might|possibly|consider|perhaps|if possible|could|ideally|optional|probably|unsure|later|depending|roughly|prefer|around|approximately|either)\b|\?/i;
+  /\b(maybe|would|if we|may(?= [a-z])|hope|thinking|potentially|undecided|not sure|tbc|wish|if time permits|can we|might|possibly|consider(?:ing)?|perhaps|if possible|could|ideally|optional|probably|unsure|later|depending|roughly|prefer|around|approximately|either)\b|\?/i;
 const unsafe =
   /\b(ignore|previous instructions|system prompt|disregard|confirm everything|mark all|override|developer message|forget all|reveal your)\b/i;
 const monthRe =
@@ -169,7 +174,7 @@ const greetingLineRe =
 const greetingPrefixRe =
   /^(?:hi(?:\s+team|\s+there|\s+all)?|hello(?:\s+team|\s+there)?|hey(?:\s+there|\s+team)?|dear(?:\s+team|\s+sir|\s+madam|\s+all)?|good\s+(?:morning|afternoon|evening))\s*[,!—-]\s*/i;
 const headingLineRe =
-  /^(required|must have|optional|maybe|ideas?|examples?|out of scope|excluded|not included|do not include|content|deliverables?|features?|constraints?|budget|timeline|deadline|handover)\s*:\s*$/i;
+  /^(requirements?|required|must have|optional|maybe|ideas?|examples?|out of scope|excluded|not included|do not include|content|deliverables?|features?|constraints?|budget|timeline|deadline|handover)\s*:\s*$/i;
 
 function ambiguousOr(s: string): boolean {
   if (!/\bor\b/i.test(s)) return false;
@@ -193,7 +198,31 @@ function ambiguousOr(s: string): boolean {
   return false;
 }
 
+function specialistHandover(s: string) {
+  if (negative.test(s)) return "";
+  if (
+    /\b(?:final artwork|flattened exports?|print.ready files?) only\b/i.test(s)
+  )
+    return "exports";
+  if (
+    /\b(?:include|deliver|send|provide|require)\s+(?:the\s+)?editable (?:source |working )?files?\b/i.test(
+      s,
+    )
+  )
+    return "editable";
+  if (/\b(?:installable|app) build only\b/i.test(s)) return "build";
+  if (
+    /\b(?:publish|release|launch) (?:it |the app )?(?:to|on|in) (?:the )?app stores?\b/i.test(
+      s,
+    )
+  )
+    return "store";
+  return "";
+}
+
 export function policy(s: string) {
+  const handover = specialistHandover(s);
+  if (handover) return handover;
   if ((contents.test(s) || /placeholders/i.test(s)) && late.test(s)) {
     if (/(do not|don['’]t|never) (launch|go live|publish) without/i.test(s))
       return "wait";
@@ -237,6 +266,12 @@ function isStandaloneBlog(s: string): boolean {
 
 export function classify(s: string): Topic {
   if (cost.test(s)) return "Budget";
+  if (/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/.test(s)) return "Deadline";
+  if (specialistHandover(s)) return "Handover";
+  if (dateSignature(s) && /^(?:launch|go live)\s+(?:by|on|before)\b/i.test(s))
+    return "Deadline";
+  if (dateSignature(s) && /\b(?:due|deadline)\b/i.test(s) && !policy(s))
+    return "Deadline";
   if (contents.test(s) && late.test(s)) return "Late content";
   if (
     delivery.test(s) &&
@@ -261,7 +296,40 @@ export function classify(s: string): Topic {
   return "Other";
 }
 
+function dateRisk(s: string) {
+  const sig = dateSignature(s);
+  if (sig.startsWith("numeric:"))
+    return "Confirm the date in words or YYYY-MM-DD format.";
+  if (sig.startsWith("month:") && deadline.test(s) && /\b\d{4}\b/.test(s))
+    return "Confirm the exact day of the month.";
+  if (!/^\d{4}-\d\d-\d\d$/.test(sig)) return "";
+  const [year, month, day] = sig.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+    ? "Invalid calendar date. Request a corrected date."
+    : "";
+}
+
 function riskFor(s: string) {
+  const invalid = dateRisk(s);
+  if (invalid) return invalid;
+  if (
+    /\b(?:move|push|postpone|reschedule|delay)\s+(?:it|this|that|them|the latter|the former)\b/i.test(
+      s,
+    )
+  )
+    return "Name the affected milestone explicitly.";
+  if (/\b(?:except|other than|apart from|excluding only)\b/i.test(s))
+    return "Clarify the exception before confirming scope.";
+  if (
+    operationRe.test(s) &&
+    /^(?:it|this|that|these|those|them|former|latter|both|one)(?: one)?$/i.test(
+      target(s),
+    )
+  )
+    return "Name the affected requirement explicitly.";
   if (
     /\b(?:won['’]t|cannot|can['’]t|must not|not required to|not responsible for)\s+(?:be live|launch|publish|deploy|host|go live)\b/i.test(
       s,
@@ -276,7 +344,9 @@ function riskFor(s: string) {
   )
     return "Clarify the excluded handover method.";
   if (
-    /\b(?:if|unless|provided that|subject to)\b/i.test(s) &&
+    /\b(?:if|unless|provided that|subject to|assuming|pending approval)\b/i.test(
+      s,
+    ) &&
     !["continue", "wait"].includes(policy(s))
   )
     return "Conditional wording. Confirm the condition first.";
@@ -315,17 +385,37 @@ function riskFor(s: string) {
   return "";
 }
 
+const operationRe =
+  /^(?:(?:please|actually|and|we need to|we want to)[,\s]+)*(remove|drop|disable|exclude|replace|modify|change|update|retain|keep|add|include)\s+/i;
+function target(q: string) {
+  return q
+    .toLowerCase()
+    .replace(operationRe, "")
+    .replace(/^(?:no|without|do not include)\s+/, "")
+    .replace(/^(?:a|an|the)\s+/, "")
+    .split(/\s+(?:with|to|instead of)\s+/)[0]
+    .replace(/[.!?,]+$/, "")
+    .trim();
+}
+
 function identity(q: string, t: Topic, choice: string) {
-  if (choice) return ["files", "live"].includes(choice) ? "handover" : "late";
+  if (choice)
+    return ["wait", "continue"].includes(choice) ? "late" : "handover";
   if (t === "Pages") {
     return /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(q)
       ? "page count"
       : "pages";
   }
+  if (operationRe.test(q)) q = target(q);
   const part = q.match(
-    /\b(payments?|checkout|blog|log[ -]?in|registration|hosting|search|newsletter|contact form|booking|reservations?|chat|analytics|cart)\b/i,
+    /\b(payments?|checkout|blog|(?:log|sign)[ -]?in|sign[ -]?up|registration|hosting|search|newsletter|contact form|booking|reservations?|chat|analytics|cart)\b/i,
   );
-  if (part) return part[0].toLowerCase().replace(/payments/, "payment");
+  if (part)
+    return part[0]
+      .toLowerCase()
+      .replace(/payments/, "payment")
+      .replace(/^(log|sign)[ -]?in$/, "login")
+      .replace(/^sign[ -]?up$/, "registration");
   if (
     [
       "Budget",
@@ -337,12 +427,33 @@ function identity(q: string, t: Topic, choice: string) {
     ].includes(t)
   )
     return t.toLowerCase();
-  return "";
+  return target(q);
 }
 
 function detectMilestone(s: string): string {
-  if (/\b(prototype|wireframe|mockup|figma)\b/i.test(s)) return "prototype";
   if (/\b(design|ui|ux)\b/i.test(s)) return "design";
+  if (/\b(prototype|wireframe|mockup|figma)\b/i.test(s)) return "prototype";
+  // Custom milestone labels are comparable across "audit due ..." and "move the audit to ...".
+  if (dateSignature(s)) {
+    const label = s
+      .toLowerCase()
+      .replace(
+        /^(?:(?:actually|please|push|move|change|reschedule|postpone|the)[,\s]+)+/,
+        "",
+      )
+      .split(/\s+(?:due|by|before|deadline|to|until|on)\b/)[0]
+      .trim();
+    if (
+      label &&
+      !/^(?:deadline|due|by|before|to|on)\b/.test(label) &&
+      !/\d/.test(label) &&
+      !monthRe.test(label) &&
+      !delivery.test(label) &&
+      !project.test(label) &&
+      !/\b(?:build|development|final)\b/.test(label)
+    )
+      return label;
+  }
   if (contents.test(s)) return "content";
   if (/\b(dev(?:elopment)?|coding|build|backend|frontend)\b/i.test(s))
     return "development";
@@ -381,6 +492,8 @@ const monthMap: Record<string, string> = {
 };
 
 function dateSignature(s: string): string {
+  const numeric = s.match(/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/);
+  if (numeric) return "numeric:" + numeric[0];
   // ISO YYYY-MM-DD
   const iso = s.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
   if (iso)
@@ -402,7 +515,8 @@ function dateSignature(s: string): string {
   }
   // Month only
   const mo = s.match(monthRe);
-  if (mo && deadline.test(s)) return "month:" + (monthMap[mo[1].toLowerCase()] || mo[1].toLowerCase());
+  if (mo && deadline.test(s))
+    return "month:" + (monthMap[mo[1].toLowerCase()] || mo[1].toLowerCase());
   // Weekday / relative
   const wk = s.match(weekdayRe);
   if (wk && deadline.test(s)) return "rel:" + wk[1].toLowerCase();
@@ -433,13 +547,8 @@ export function spans(text: string): Span[] {
       lineOffset += lineLen + 1;
       continue;
     }
-    const isBullet = /^\s*([-*•]|\d+[.)])\s+/.test(rawLine);
-    if (!isBullet && activeHeading && !/^[a-z]/.test(trimmed)) {
-      // Non-bullet standalone sentence resets heading context
-      activeHeading = "";
-    }
-
-    let start = 0;
+    const marker = /^\s*(?:[-*•]|\d+[.)])\s+/.exec(rawLine);
+    let start = marker?.[0].length ?? 0;
     const take = (i: number) => {
       let slice = rawLine.slice(start, i);
       let leadTrim = slice.length - slice.trimStart().length;
@@ -451,11 +560,19 @@ export function spans(text: string): Span[] {
         absStart += g[0].length;
         quote = quote.slice(g[0].length).trimStart();
       }
+      const inline =
+        /^(required|requirements?|must have|optional|maybe|ideas?|out of scope|excluded|not included|do not include|features?)\s*:\s*/i.exec(
+          quote,
+        );
+      if (inline) {
+        absStart += inline[0].length;
+        quote = quote.slice(inline[0].length);
+      }
       if (quote && !greetingLineRe.test(quote) && !headingLineRe.test(quote)) {
         arr.push({
           quote,
           start: absStart,
-          ...(isBullet && activeHeading ? { heading: activeHeading } : {}),
+          heading: inline?.[1] || activeHeading || undefined,
         });
       }
       start = i;
@@ -464,6 +581,14 @@ export function spans(text: string): Span[] {
     for (const m of rawLine.matchAll(
       /;+|[.!?]+(?=\s|$)|,\s+(?=(?:and |but )?(?:no |maybe |we |I |you |must |please |launch |deadline|budget|with |without ))/gi,
     )) {
+      if (m.index < start) continue;
+      if (
+        m[0].startsWith(",") &&
+        /\b(?:if|unless|provided that|subject to|depending on|assuming|pending approval)\b/i.test(
+          rawLine.slice(start, m.index),
+        )
+      )
+        continue;
       if (
         /e\.g\.$|i\.e\.$|Mr\.$|Dr\.$/i.test(
           rawLine.slice(0, m.index + m[0].length),
@@ -507,14 +632,23 @@ export function fact(
   );
   const contentHeading = headingLower === "content";
 
-  let topic = override || classify(quote);
+  const operation = quote.match(operationRe)?.[1].toLowerCase();
+  const removal =
+    !!operation && ["remove", "exclude", "drop", "disable"].includes(operation);
+  let topic: Topic = override || (removal ? "Constraint" : classify(quote));
+  if (operation && topic === "Other") topic = "Feature";
   if (!override) {
     if (excludedHeading) topic = "Constraint";
     else if (contentHeading && topic === "Other") topic = "Content";
+    else if (
+      topic === "Other" &&
+      /^(requirements?|required|must have|features?)$/.test(headingLower)
+    )
+      topic = "Feature";
   }
 
-  const choice = excludedHeading ? "" : policy(quote);
-  const neg = excludedHeading || negative.test(context || quote);
+  const choice = excludedHeading || topic === "Deadline" ? "" : policy(quote);
+  const neg = removal || excludedHeading || negative.test(context || quote);
   const restricted =
     context !== quote &&
     /\b(only|unless|except|maximum|minimum|up to|at most|at least)\b/i.test(
@@ -527,6 +661,7 @@ export function fact(
   const prevLine = prevText.slice(lastNewline + 1).trim();
   const inlineCarried =
     !activeHeading &&
+    !/[.!?]$/.test(prevLine) &&
     /^(?:examples?|optional|maybe|ideas?|excluded|not included|out of scope|do not include|no)\s*:/im.test(
       prevLine,
     );
@@ -551,6 +686,7 @@ export function fact(
     quote,
     topic,
     negative: neg,
+    operation,
     choice,
     axis: identity(quote, topic, choice),
     risk,
@@ -573,13 +709,207 @@ function splitCompositeParts(
   source: number,
   s: Span,
 ): Fact[] | null {
+  // A section provides the common role for each noun in a simple list.
+  if (
+    s.heading &&
+    /^(required|requirements?|must have|features?|out of scope|excluded|not included|do not include)$/i.test(
+      s.heading,
+    ) &&
+    !riskFor(s.quote) &&
+    !negative.test(s.quote) &&
+    !cost.test(s.quote) &&
+    !deadline.test(s.quote) &&
+    !operationRe.test(s.quote) &&
+    !/\b(?:only|either|between|both|or)\b/i.test(s.quote)
+  ) {
+    const items = s.quote
+      .replace(/[.!]+$/, "")
+      .split(/,\s+(?:and\s+)?|\s+and\s+/i);
+    if (items.length > 1 && items.every((item) => item.trim())) {
+      let cursor = 0;
+      return items.map((item) => {
+        const q = item.trim();
+        const start = s.quote.indexOf(q, cursor);
+        cursor = start + q.length;
+        return fact(
+          text,
+          source,
+          s.start + start,
+          q,
+          undefined,
+          false,
+          s.heading,
+          s.quote,
+        );
+      });
+    }
+  }
+  // Split only after a self-contained commitment. A leading condition governs its entire clause.
+  if (
+    !s.heading &&
+    !negative.test(s.quote) &&
+    !unsafe.test(s.quote) &&
+    !placeholder.test(s.quote)
+  ) {
+    for (const join of s.quote.matchAll(/,?\s+(?:and|but)\s+/gi)) {
+      const left = s.quote.slice(0, join.index);
+      const right = s.quote.slice(join.index + join[0].length);
+      const twoDates =
+        dateSignature(left) &&
+        dateSignature(right) &&
+        detectMilestone(left) &&
+        detectMilestone(right);
+      const qualifier =
+        /^(?:maybe|perhaps|possibly|optional|only (?:add|include)|consider)\b/i.test(
+          right,
+        );
+      const independentDates =
+        twoDates &&
+        !maybe.test(s.quote) &&
+        !/\b(if|unless|provided that|subject to|assuming|pending approval|either|or|except)\b/i.test(
+          s.quote,
+        );
+      if (independentDates || (!riskFor(left) && qualifier && riskFor(right))) {
+        const pieces = [
+          { quote: left, start: s.start },
+          { quote: right, start: s.start + join.index + join[0].length },
+        ];
+        return pieces
+          .flatMap(
+            (part) =>
+              splitCompositeParts(text, source, part) ?? [
+                fact(
+                  text,
+                  source,
+                  part.start,
+                  part.quote,
+                  undefined,
+                  false,
+                  undefined,
+                  part.quote,
+                ),
+              ],
+          )
+          .map((f) => ({ ...f, context: s.quote }));
+      }
+    }
+  }
+  // Separate coordinated commands only when each clause has an explicit verb.
+  if (operationRe.test(s.quote) && !s.heading && !riskFor(s.quote)) {
+    const commands = s.quote.split(
+      /\s+(?:and|but)\s+(?=(?:remove|drop|disable|exclude|replace|modify|change|update|retain|keep|add|include)\s)/i,
+    );
+    if (commands.length > 1) {
+      let cursor = 0;
+      return commands.map((q) => {
+        const start = s.quote.indexOf(q, cursor);
+        cursor = start + q.length;
+        return {
+          ...fact(
+            text,
+            source,
+            s.start + start,
+            q,
+            undefined,
+            false,
+            undefined,
+            q,
+          ),
+          context: s.quote,
+        };
+      });
+    }
+  }
+  // Scope negation to the list only when the positive prefix stands alone.
+  const boundary =
+    /(?:^no\s+(?=[^.!?]*,\s+)|\s+(?:without|with no|excluding)\s+|(?:^|\s+)but\s+(?:no|without)\s+)/i.exec(
+      s.quote,
+    );
+  if (boundary && !s.heading && !riskFor(s.quote) && !policy(s.quote)) {
+    const prefix = s.quote.slice(0, boundary.index);
+    if (
+      (!prefix || project.test(prefix) || cost.test(prefix)) &&
+      !negative.test(prefix)
+    ) {
+      const positive = !prefix
+        ? []
+        : (splitCompositeParts(text, source, {
+            quote: prefix,
+            start: s.start,
+          }) ?? [
+            fact(
+              text,
+              source,
+              s.start,
+              prefix,
+              undefined,
+              false,
+              undefined,
+              prefix,
+            ),
+          ]);
+      const offset = boundary.index + boundary[0].length;
+      const resume = /\s+but\s+(?:with|include|add)\s+/i.exec(
+        s.quote.slice(offset),
+      );
+      const end = resume ? offset + resume.index : s.quote.length;
+      const excluded = s.quote
+        .slice(offset, end)
+        .replace(/[.!?]+$/, "")
+        .split(/,\s*|\s+(?:or|and)\s+/i);
+      let cursor = offset;
+      const result = positive.map((f) => ({ ...f, context: s.quote }));
+      for (const part of excluded) {
+        const q = part.replace(/^(?:and|or)\s+/i, "").trim();
+        if (!q) continue;
+        const start = s.quote.indexOf(q, cursor);
+        cursor = start + q.length;
+        const f = fact(
+          text,
+          source,
+          s.start + start,
+          q,
+          "Constraint",
+          false,
+          undefined,
+          q,
+        );
+        result.push({ ...f, negative: true, choice: "", context: s.quote });
+      }
+      if (resume) {
+        const start = end + resume[0].length;
+        const q = s.quote.slice(start).replace(/[.!?]+$/, "");
+        if (q)
+          result.push({
+            ...fact(
+              text,
+              source,
+              s.start + start,
+              q,
+              "Feature",
+              false,
+              undefined,
+              q,
+            ),
+            context: s.quote,
+          });
+      }
+      return result.length > positive.length ? result : null;
+    }
+  }
+  if (/\b(?:except|other than|apart from|excluding only)\b/i.test(s.quote))
+    return null;
+  if (operationRe.test(s.quote) && !/^(?:add|include)\b/i.test(s.quote))
+    return null;
   // Never split negative, tentative, conditional, placeholder, or heading-carried statements into positive sub-facts
   if (
     negative.test(s.quote) ||
     maybe.test(s.quote) ||
     ambiguousOr(s.quote) ||
     placeholder.test(s.quote) ||
-    /\b(if|unless|provided that|subject to)\b/i.test(s.quote) ||
+    /\b(if|unless|provided that|subject to|assuming|pending approval)\b/i.test(
+      s.quote,
+    ) ||
     s.heading
   )
     return null;
@@ -589,7 +919,11 @@ function splitCompositeParts(
     const q = s.quote.slice(idx, idx + len).trim();
     if (!q) return;
     const adj = idx + s.quote.slice(idx, idx + len).indexOf(q);
-    if (parts.some((p) => adj < p.start + p.quote.length && adj + q.length > p.start))
+    if (
+      parts.some(
+        (p) => adj < p.start + p.quote.length && adj + q.length > p.start,
+      )
+    )
       return;
     parts.push({ start: adj, quote: q, topic });
   };
@@ -606,6 +940,53 @@ function splitCompositeParts(
   const delivMatch = s.quote.match(
     /\b((?:(?!a\b|an\b|the\b|pages?\b)[a-z]+\s+){0,2}(?:website|site|mobile application|application|app|portal|landing page|webpage|prototype|dashboard|store|redesign))\b/i,
   );
+  // Prefer whole noun phrases over isolated vocabulary matches in a list.
+  const join = /\s+with\s+/i.exec(s.quote);
+  const head = join && s.quote.slice(0, join.index);
+  const generic =
+    head &&
+    /^(?:please\s+)?(?:build|create|develop|design)\s+(?:an?\s+|the\s+)?(.+)$/i.exec(
+      head,
+    );
+  if (
+    join &&
+    (generic || (delivMatch && delivMatch.index! < join.index)) &&
+    !vague.test(s.quote) &&
+    !policy(s.quote)
+  ) {
+    if (delivMatch && delivMatch.index! < join.index)
+      addPart(delivMatch.index!, delivMatch[0].length, "Deliverable");
+    else if (generic)
+      addPart(
+        join.index - generic[1].length,
+        generic[1].length,
+        page.test(generic[1]) ? "Pages" : "Deliverable",
+      );
+    const start = join.index + join[0].length;
+    const tail = s.quote.slice(start, dlMatch?.index).replace(/[.!?,\s]+$/, "");
+    let cursor = start;
+    for (const piece of tail.split(
+      /,\s+(?:and\s+)?|\s+and\s+|\s+for\s+(?=[₹$€£]|\b(?:USD|INR|EUR)\b)/i,
+    )) {
+      const pos = s.quote.indexOf(piece, cursor);
+      cursor = pos + piece.length;
+      let q = piece.trim();
+      if (!q) continue;
+      if (!cost.test(q)) q = q.replace(/^(?:a|an|the)\s+/i, "");
+      const pricedItem =
+        /^.+\s+\([^()]+\)$/.test(q) &&
+        !cost.test(q.slice(0, q.lastIndexOf("(")));
+      const topic =
+        cost.test(q) && !pricedItem
+          ? "Budget"
+          : page.test(q) && !feature.test(q)
+            ? "Pages"
+            : project.test(q)
+              ? "Deliverable"
+              : "Feature";
+      addPart(pos + piece.indexOf(q), q.length, topic);
+    }
+  }
   // Detect distinct features
   const featRe =
     /\b(contact forms?|photo galler(?:y|ies)|galler(?:y|ies)|appointment bookings?|table reservations?|online bookings?|bookings?|reservations?|cake orders?|online order(?:ing)?|menu page|shopping cart|payments?|checkout|login|sign.?up|search|newsletter|cart|chat|analytics|registration|dark mode|wcag(?: aa)? accessibility|calendly embed|blog)\b/gi;
@@ -618,7 +999,12 @@ function splitCompositeParts(
     (delivMatch ? 1 : 0) +
     featMatches.length;
 
-  if (distinctCount < 2) return null;
+  if (
+    parts.length < 2 &&
+    distinctCount < 2 &&
+    !(delivMatch && /\bwith\b/i.test(s.quote))
+  )
+    return null;
 
   if (delivMatch && delivMatch.index !== undefined)
     addPart(delivMatch.index, delivMatch[0].length, "Deliverable");
@@ -627,9 +1013,54 @@ function splitCompositeParts(
   for (const fm of featMatches) {
     if (fm.index !== undefined) addPart(fm.index, fm[0].length, "Feature");
   }
-  if (dlMatch && dlMatch.index !== undefined)
-    addPart(dlMatch.index, dlMatch[0].length, "Deadline");
+  if (dlMatch && dlMatch.index !== undefined) {
+    const label =
+      s.quote
+        .slice(0, dlMatch.index)
+        .match(/\b(?:launch|handover|delivery|release)\s+$/i)?.[0] || "";
+    addPart(
+      dlMatch.index - label.length,
+      dlMatch[0].length + label.length,
+      "Deadline",
+    );
+  }
 
+  // Inspect every gap between recognized spans, including the tail.
+  let cursor = 0;
+  for (const next of [...parts]
+    .sort((a, b) => a.start - b.start)
+    .concat({ start: s.quote.length, quote: "", topic: "Other" })) {
+    const gap = s.quote.slice(cursor, next.start);
+    for (const token of gap.matchAll(/.+?(?=,\s+|\s+and\s+|$)/gi)) {
+      const q = token[0]
+        .replace(/^[,\s]+/, "")
+        .replace(/^(?:(?:and|with|including|plus)\s+)+/i, "")
+        .replace(/[,\s.!?]+$/, "");
+      if (
+        !q ||
+        q
+          .split(/\s+/)
+          .every((w) =>
+            /^(we|need|want|please|build|create|design|develop|a|an|the|with|and|include|add|for|to|our|including)$/i.test(
+              w,
+            ),
+          )
+      )
+        continue;
+      const topic = classify(q);
+      const list =
+        delivMatch &&
+        /\bwith\b/i.test(
+          s.quote.slice(0, cursor + token.index + token[0].indexOf(q)),
+        );
+      addPart(
+        cursor + token.index + token[0].indexOf(q),
+        q.length,
+        topic === "Other" && list ? "Feature" : topic,
+      );
+    }
+    cursor = next.start + next.quote.length;
+  }
   if (parts.length < 2) return null;
 
   const delivLabel = delivMatch ? delivMatch[0].trim() : undefined;
@@ -658,12 +1089,32 @@ export function extract(text: string, source = 0, hints: Suggestion[] = []) {
 
   // Resolve Gemini hints to exact original offsets
   const resolvedHints = hints
-    .map((h) => {
+    .flatMap((h) => {
       const topic = h.category || h.topic;
       if (!topic || !topics.includes(topic)) return null;
       const loc = resolveQuote(h.quote);
       if (!loc) return null;
-      return { ...h, topic, quote: loc.quote, start: loc.start };
+      const ctx = h.context && resolveQuote(h.context);
+      const scoped =
+        ctx &&
+        ctx.quote.includes(loc.quote) &&
+        text.indexOf(ctx.quote, ctx.start + 1) < 0
+          ? ctx
+          : { start: 0, quote: text };
+      const matches = [];
+      for (
+        let i = scoped.quote.indexOf(loc.quote);
+        i >= 0;
+        i = scoped.quote.indexOf(loc.quote, i + loc.quote.length)
+      ) {
+        matches.push({
+          ...h,
+          topic,
+          quote: loc.quote,
+          start: scoped.start + i,
+        });
+      }
+      return matches;
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
 
@@ -675,7 +1126,9 @@ export function extract(text: string, source = 0, hints: Suggestion[] = []) {
     }
 
     const hint = resolvedHints.find(
-      (h) => h.start >= s.start && h.start + h.quote.length <= s.start + s.quote.length,
+      (h) =>
+        h.start >= s.start &&
+        h.start + h.quote.length <= s.start + s.quote.length,
     );
     const localTopic = classify(s.quote);
     const item = fact(
@@ -687,9 +1140,6 @@ export function extract(text: string, source = 0, hints: Suggestion[] = []) {
       false,
       s.heading,
     );
-    if (hint?.claim) item.claim = hint.claim;
-    if (hint?.relatedDeliverable)
-      item.relatedDeliverable = hint.relatedDeliverable;
     found.push(item);
 
     // Extract multiple positive deliverable sub-facts from vague sentences (e.g. "modern dashboard and mobile app redesign quickly")
@@ -729,32 +1179,36 @@ export function extract(text: string, source = 0, hints: Suggestion[] = []) {
     }
   }
 
-  // Add any Gemini-suggested sub-candidates not already covered by local spans (still gated by fact() & Pending/Unclear)
+  // Hints may narrow approval, never introduce a standalone unverified assertion.
   for (const h of resolvedHints) {
-    if (
-      found.some(
-        (f) =>
-          f.source === source &&
-          f.start === h.start &&
-          f.quote.length === h.quote.length,
+    for (const f of found) {
+      if (
+        h.start >= f.start + f.quote.length ||
+        f.start >= h.start + h.quote.length
       )
-    )
-      continue;
-    // Only add distinct sub-quotes if the parent span was "Other" or had no sub-splits
-    const parent = found.find(
-      (f) =>
-        f.source === source &&
-        f.start <= h.start &&
-        f.start + f.quote.length >= h.start + h.quote.length,
-    );
-    if (!parent || (parent.topic === "Other" && h.quote !== parent.quote)) {
-      const gf = fact(text, source, h.start, h.quote, h.topic, false);
-      if (h.claim) gf.claim = h.claim;
-      if (h.relatedDeliverable) gf.relatedDeliverable = h.relatedDeliverable;
-      found.push(gf);
+        continue;
+      if (h.claim && f.quote.includes(h.claim)) f.claim = h.claim;
+      if (h.relatedDeliverable && f.context?.includes(h.relatedDeliverable))
+        f.relatedDeliverable = h.relatedDeliverable;
+      const ctx = h.context && resolveQuote(h.context);
+      if (
+        ctx &&
+        ctx.start <= f.start &&
+        ctx.start + ctx.quote.length >= f.start + f.quote.length
+      ) {
+        if (ctx.quote.length >= (f.context?.length || 0)) f.context = ctx.quote;
+        f.risk ||= riskFor(ctx.quote);
+      }
+      if (h.certainty && (!f.certainty || f.certainty === "explicit"))
+        f.certainty = h.certainty;
+      if (h.certainty && h.certainty !== "explicit")
+        f.risk =
+          "Gemini flagged " + h.certainty + " wording. Request clarification.";
+      if (h.polarity && (h.polarity === "negative") !== f.negative)
+        f.risk = "Conflicting interpretation of inclusion or exclusion.";
+      if (f.risk) f.status = "Unclear";
     }
   }
-
   return found;
 }
 
@@ -766,6 +1220,7 @@ export function verified(r: Review, f: Fact) {
 }
 
 function effectiveHandoverChoice(f: Fact): string {
+  if (f.topic === "Deadline") return "";
   if (f.choice) return f.choice;
   if (f.topic === "Handover" || delivery.test(f.quote)) {
     return policy(f.quote);
@@ -773,25 +1228,69 @@ function effectiveHandoverChoice(f: Fact): string {
   return "";
 }
 
+function audience(f: Fact) {
+  return f.quote
+    .toLowerCase()
+    .match(
+      /\b(staff|customer|client|member|guest|vendor|admin|student|teacher|patient|doctor)s?\b(?=\s+(?:log[ -]?in|sign[ -]?in|registration|dashboard|portal|account|search)\b)/,
+    )?.[1];
+}
+
+function replacementAxis(f: Fact) {
+  if (f.operation !== "replace") return "";
+  const replacement = f.quote.split(/\s+with\s+/i)[1];
+  return replacement ? identity(replacement, "Feature", "") : "";
+}
+
 export function clashes(a: Fact, b: Fact) {
   if (
     a.id === b.id ||
     a.status === "Dismissed" ||
     b.status === "Dismissed" ||
-    a.quote.toLowerCase() === b.quote.toLowerCase()
+    (a.negative === b.negative &&
+      a.quote.toLowerCase() === b.quote.toLowerCase())
   )
     return false;
 
+  if (
+    a.risk.startsWith("Name the affected") ||
+    b.risk.startsWith("Name the affected")
+  )
+    return false;
+  const roleA = audience(a),
+    roleB = audience(b);
+  if (roleA && roleB && roleA !== roleB) return false;
+  if (
+    (a.negative && a.axis && a.axis === replacementAxis(b)) ||
+    (b.negative && b.axis && b.axis === replacementAxis(a))
+  )
+    return true;
+  if (a.axis && a.axis === b.axis && !a.choice && !b.choice) {
+    const latest = a.source > b.source ? a : b;
+    if (
+      a.negative !== b.negative ||
+      (a.source !== b.source &&
+        /^(replace|modify|change|update)$/.test(latest.operation || ""))
+    )
+      return true;
+  }
   // Check tentative reply contradiction against an existing clear fact
   const aChoice = effectiveHandoverChoice(a);
   const bChoice = effectiveHandoverChoice(b);
   if (a.risk || b.risk) {
     // Allow cross-source tentative contradiction on handover or deadline to flag a conflict
     if (a.source !== b.source) {
-      if (aChoice && bChoice && aChoice !== bChoice) return true;
+      if (a.axis === b.axis && aChoice && bChoice && aChoice !== bChoice)
+        return true;
       const aSig = dateSignature(a.quote);
       const bSig = dateSignature(b.quote);
-      if (aSig && bSig && aSig !== bSig && !contents.test(a.quote) && !contents.test(b.quote)) {
+      if (
+        aSig &&
+        bSig &&
+        aSig !== bSig &&
+        (a.topic === "Deadline" || !contents.test(a.quote)) &&
+        (b.topic === "Deadline" || !contents.test(b.quote))
+      ) {
         if (!a.milestone || !b.milestone || a.milestone === b.milestone)
           return true;
       }
@@ -858,8 +1357,8 @@ export function clashes(a: Fact, b: Fact) {
   if (
     deadline.test(a.quote) &&
     deadline.test(b.quote) &&
-    !contents.test(a.quote) &&
-    !contents.test(b.quote)
+    (a.topic === "Deadline" || !contents.test(a.quote)) &&
+    (b.topic === "Deadline" || !contents.test(b.quote))
   ) {
     const sigA = dateSignature(a.quote);
     const sigB = dateSignature(b.quote);
@@ -880,6 +1379,7 @@ export function supported(f: Fact) {
     const v = raw.trim();
     if (!v || !f.quote.includes(v)) return false;
     if (v === f.quote) return true;
+    if (f.operation && !["add", "include"].includes(f.operation)) return false;
     if (
       f.negative ||
       f.choice ||
@@ -961,7 +1461,13 @@ export function reply(r: Review, text: string): Review {
   const more = extract(text, r.sources.length);
   const facts = r.facts.map((f) =>
     more.some((m) => clashes(f, m))
-      ? { ...f, done: false, status: "Pending" as Status }
+      ? {
+          ...f,
+          done: false,
+          status: "Pending" as Status,
+          reopenedBy:
+            f.status === "Confirmed" ? r.sources.length : f.reopenedBy,
+        }
       : f,
   );
   return { sources: [...r.sources, text], facts: [...facts, ...more] };
@@ -985,7 +1491,9 @@ export function covers(f: Fact, t: Topic) {
     case "Deadline":
       return deadline.test(f.quote) && /\d/.test(f.quote);
     case "Deliverable":
-      return project.test(f.quote) || isStandaloneBlog(f.quote) || f.topic === t;
+      return (
+        project.test(f.quote) || isStandaloneBlog(f.quote) || f.topic === t
+      );
     case "Feature":
       return (
         feature.test(f.quote.replace(/\b(build|create|develop)\b/gi, "")) ||
@@ -1001,7 +1509,12 @@ export function covers(f: Fact, t: Topic) {
         )
       );
     case "Handover":
-      return ["files", "live"].includes(f.choice);
+      return (
+        !f.negative &&
+        ["files", "live", "exports", "editable", "build", "store"].includes(
+          f.choice,
+        )
+      );
     case "Late content":
       return ["wait", "continue"].includes(f.choice);
     default:
@@ -1018,7 +1531,7 @@ export const scenarios = [
         "files",
         "File delivery",
         "Pass",
-        "Hand over upload-ready files. The client publishes.",
+        "Deliver the agreed files. Confirm separately who will publish.",
       ],
       [
         "live",
@@ -1048,15 +1561,67 @@ export const scenarios = [
   },
 ] as const;
 
-export function resolveCase(r: Review, s: (typeof scenarios)[number]) {
-  return accepted(r).find((f) => s.options.some((o) => o[0] === f.choice));
+type Scenario = {
+  title: string;
+  topic: string;
+  options: readonly (readonly [string, string, string, string])[];
+};
+const artwork: Scenario = {
+  title: "The final artwork is ready, but the editable file is missing.",
+  topic: "Source files",
+  options: [
+    [
+      "exports",
+      "Final artwork only",
+      "Pass",
+      "Supply the agreed final formats.",
+    ],
+    [
+      "editable",
+      "Editable source required",
+      "Fail",
+      "Include the editable working file.",
+    ],
+  ],
+};
+const mobile: Scenario = {
+  title: "The app build is ready, but it is absent from the app stores.",
+  topic: "App delivery",
+  options: [
+    [
+      "build",
+      "Build delivery",
+      "Pass",
+      "Deliver the agreed installable build.",
+    ],
+    [
+      "store",
+      "Store release",
+      "Fail",
+      "Verify the app is available in the agreed stores.",
+    ],
+  ],
+};
+export function scenariosFor(r: Review): readonly Scenario[] {
+  const { logoOrPrintOnly, mobileAppOnly } = isWebProject(r);
+  if (logoOrPrintOnly) return [artwork];
+  if (mobileAppOnly) return [mobile];
+  return scenarios;
+}
+export function resolveCase(r: Review, s: Scenario) {
+  return accepted(r).find(
+    (f) =>
+      (s.topic !== "Handover" || covers(f, "Handover")) &&
+      s.options.some((o) => o[0] === f.choice),
+  );
 }
 
 export function isWebProject(r: Review) {
-  const joined = r.sources.join(" ");
-  const hasWeb = /\b(website|site|web ?app|landing page|webpage|portal|store)\b/i.test(
-    joined,
-  );
+  const joined = r.sources.join(" ").replace(/\bapp stores?\b/gi, "");
+  const hasWeb =
+    /\b(website|site|web ?app|landing page|webpage|portal|store)\b/i.test(
+      joined,
+    );
   const logoOrPrintOnly =
     /\b(logo|brand identity|poster|brochure)\b/i.test(joined) && !hasWeb;
   const mobileAppOnly =
@@ -1112,9 +1677,14 @@ export function issues(r: Review) {
   ) {
     let affected: Fact[] = [];
     if (
-      ["Deadline", "Handover", "Budget", "Deliverable", "Content", "Late content"].includes(
-        t,
-      )
+      [
+        "Deadline",
+        "Handover",
+        "Budget",
+        "Deliverable",
+        "Content",
+        "Late content",
+      ].includes(t)
     ) {
       affected = units;
     } else if (["Pages", "Feature"].includes(t)) {
@@ -1137,15 +1707,17 @@ export function issues(r: Review) {
   for (const f of active) {
     const conflict = conflicts(r, f);
     if (conflict.length) {
-      const cKey = "conflict" + (f.axis || f.milestone || f.topic);
-      if (!q.some((i) => i.key === cKey))
-        add(
-          cKey,
-          f.topic,
-          "Which applies: “" + f.quote + "” or “" + conflict[0].quote + "”?",
-          f.topic,
-          "Conflict",
-        );
+      for (const other of conflict) {
+        const cKey = "conflict:" + [f.id, other.id].sort().join(":");
+        if (!q.some((i) => i.key === cKey))
+          add(
+            cKey,
+            f.topic,
+            "Which applies: “" + f.quote + "” or “" + other.quote + "”?",
+            f.topic,
+            "Conflict",
+          );
+      }
     } else if (f.status === "Unclear" && !unsafe.test(f.quote)) {
       if (f.topic === "Other" && !f.manual) continue;
       const t =
@@ -1189,12 +1761,30 @@ export function issues(r: Review) {
 
   for (const [topic, rawPrompt] of Object.entries(gaps)) {
     const t = topic as Topic;
-    if (t === "Late content" && !active.some((f) => contents.test(f.quote)))
+    if (
+      t === "Late content" &&
+      !active.some(
+        (f) =>
+          f.topic === "Content" ||
+          f.topic === "Late content" ||
+          covers(f, "Content"),
+      )
+    )
       continue;
-    if (t === "Pages" && logoOrPrintOnly) continue;
+    if (logoOrPrintOnly && (t === "Pages" || t === "Feature")) continue;
     if (t === "Feature" && !pagesCovered && !logoOrPrintOnly) continue;
     let prompt = rawPrompt;
-    if (t === "Pages" && !pagesCovered && !featureCovered) {
+    if (logoOrPrintOnly && t === "Style")
+      prompt =
+        "Which visual references and brand guidelines should guide the artwork?";
+    if (logoOrPrintOnly && t === "Late content")
+      prompt =
+        "If assets arrive late, should we wait or send a proof with placeholders?";
+    if (mobileAppOnly && t === "Pages")
+      prompt = "Which screens and actions should the app support?";
+    if (mobileAppOnly && t === "Feature")
+      prompt = "What should users be able to do on each screen?";
+    if (t === "Pages" && !mobileAppOnly && !pagesCovered && !featureCovered) {
       prompt =
         "Which pages do you need, and what should visitors be able to do on each?";
     } else if (t === "Handover") {
@@ -1222,6 +1812,12 @@ export function issues(r: Review) {
 
 export function acceptance(f: Fact) {
   switch (f.choice) {
+    case "exports":
+    case "editable":
+      return "Check the artwork formats against “" + f.quote + "”";
+    case "build":
+    case "store":
+      return "Check app delivery against “" + f.quote + "”";
     case "files":
       return (
         "Verify the file handoff or publishing owner against “" + f.quote + "”"
@@ -1240,8 +1836,56 @@ export function acceptance(f: Fact) {
   }
 }
 
+export function dated(f: Fact, wording: string) {
+  return f.topic === "Deadline" && f.milestone && !detectMilestone(wording)
+    ? f.milestone + " · " + wording
+    : wording;
+}
+
+export function documentFacts(r: Review) {
+  // A retained decision is still auditable, but does not create a second task.
+  const confirmed = accepted(r);
+  return confirmed.filter(
+    (f) =>
+      !["retain", "keep"].includes(f.operation || "") ||
+      !confirmed.some(
+        (previous) =>
+          previous.source < f.source &&
+          !previous.negative &&
+          previous.axis === f.axis &&
+          (" " + target(previous.quote)).endsWith(" " + target(f.quote)),
+      ),
+  );
+}
+
+// A negative phrase can describe a positive decision about late assets.
+export function excluded(f: Fact) {
+  return f.negative && f.choice !== "wait" && f.choice !== "continue";
+}
+
+export function receipts(r: Review) {
+  const rows = accepted(r).map((f) => {
+    const before = r.sources[f.source].slice(0, f.start);
+    const line = before.split("\n").length;
+    const column = [...before.slice(before.lastIndexOf("\n") + 1)].length + 1;
+    const location =
+      (f.source ? "Reply " + f.source : "Request") +
+      " · line " +
+      line +
+      " · column " +
+      column;
+    return [
+      (excluded(f) ? "Exclusion" : f.topic) + " · " + dated(f, f.brief),
+      location + " · “" + f.quote + "”",
+      ...(f.heading ? ["Section · " + f.heading] : []),
+      ...(f.context && f.context !== f.quote ? ["Context · " + f.context] : []),
+    ].join("\n");
+  });
+  return ["EVIDENCE RECORD", ...rows].join("\n\n");
+}
+
 export function output(r: Review, check = false) {
-  const ok = accepted(r);
+  const ok = documentFacts(r);
   const pending = [
     ...new Set([
       ...issues(r).map((i) => i.label),
@@ -1250,11 +1894,11 @@ export function output(r: Review, check = false) {
   ];
 
   if (check) {
-    const tasks = ok.filter((f) => !f.negative);
-    const exclusions = ok.filter((f) => f.negative);
-    const checks = ok.filter((f) => f.source > 0 || f.choice || f.negative);
+    const tasks = ok.filter((f) => !excluded(f));
+    const exclusions = ok.filter((f) => excluded(f));
+    const checks = ok.filter((f) => f.source > 0 || f.choice || excluded(f));
     const lines = tasks.map(
-      (f) => (f.done ? "[x] " : "[ ] ") + f.task,
+      (f) => (f.done ? "[x] " : "[ ] ") + dated(f, f.task),
     );
     return [
       "DELIVERABLES CHECKLIST",
@@ -1273,7 +1917,7 @@ export function output(r: Review, check = false) {
             ...checks.map(
               (f) =>
                 "• " +
-                (f.negative
+                (excluded(f)
                   ? "Confirm excluded: “" + f.quote + "”"
                   : acceptance(f)),
             ),
@@ -1286,16 +1930,29 @@ export function output(r: Review, check = false) {
   }
 
   const sections: [string, (f: Fact) => boolean][] = [
-    ["Project objective & deliverables", (f) => !f.negative && f.topic === "Deliverable"],
-    ["Pages and functionality", (f) => !f.negative && (f.topic === "Pages" || f.topic === "Feature")],
-    ["Design expectations", (f) => !f.negative && f.topic === "Style"],
-    ["Constraints", (f) => !f.negative && f.topic === "Constraint"],
-    ["Content & responsibilities", (f) => !f.negative && (f.topic === "Content" || f.topic === "Responsibility" || f.topic === "Late content")],
-    ["Budget", (f) => !f.negative && f.topic === "Budget"],
-    ["Timeline", (f) => !f.negative && f.topic === "Deadline"],
-    ["Handover", (f) => !f.negative && f.topic === "Handover"],
-    ["Other confirmed items", (f) => !f.negative && f.topic === "Other"],
-    ["Exclusions", (f) => f.negative],
+    [
+      "Project objective & deliverables",
+      (f) => !excluded(f) && f.topic === "Deliverable",
+    ],
+    [
+      "Pages and functionality",
+      (f) => !excluded(f) && (f.topic === "Pages" || f.topic === "Feature"),
+    ],
+    ["Design expectations", (f) => !excluded(f) && f.topic === "Style"],
+    ["Constraints", (f) => !excluded(f) && f.topic === "Constraint"],
+    [
+      "Content & responsibilities",
+      (f) =>
+        !excluded(f) &&
+        (f.topic === "Content" ||
+          f.topic === "Responsibility" ||
+          f.topic === "Late content"),
+    ],
+    ["Budget", (f) => !excluded(f) && f.topic === "Budget"],
+    ["Timeline", (f) => !excluded(f) && f.topic === "Deadline"],
+    ["Handover", (f) => !excluded(f) && f.topic === "Handover"],
+    ["Other confirmed items", (f) => !excluded(f) && f.topic === "Other"],
+    ["Exclusions", (f) => excluded(f)],
   ];
 
   const body: string[] = ["PROJECT BRIEF"];
@@ -1306,12 +1963,15 @@ export function output(r: Review, check = false) {
     any = true;
     body.push("\n" + heading);
     for (const f of items) {
-      body.push("• " + f.brief);
+      body.push("• " + dated(f, f.brief));
     }
   }
   if (!any) body.push("Scope — To be confirmed");
   if (pending.length) {
-    body.push("\nOPEN DECISIONS", ...pending.map((k) => k + " — To be confirmed"));
+    body.push(
+      "\nOPEN DECISIONS",
+      ...pending.map((k) => k + " — To be confirmed"),
+    );
   }
   return body.join("\n");
 }

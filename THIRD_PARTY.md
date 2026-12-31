@@ -144,6 +144,7 @@ BriefReady uses the packages below and their locked dependencies. Versions and l
 | @vitest/spy | 4.1.12 | MIT |
 | @vitest/utils | 4.1.12 | MIT |
 | assertion-error | 2.0.1 | MIT |
+| axe-core | 4.14.1 | MPL-2.0 |
 | baseline-browser-mapping | 2.11.46 | Apache-2.0 |
 | caniuse-lite | 1.0.30001835 | CC-BY-4.0 |
 | chai | 6.3.0 | MIT |

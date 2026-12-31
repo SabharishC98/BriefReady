@@ -1,0 +1,32 @@
+2026-12-31T10:36:58.649Z 30 synthetic journeys
+1 PASS Build a clinic portal with intake forms and search. Remove search.
+2 PASS Create a venue website with seat maps and registration. Exclude registration.
+3 PASS Build a school portal with lunch menus and chat. Disable chat.
+4 PASS Build a library site with holds and login. Drop sign-in.
+5 PASS Create a food website with allergen labels and checkout. Remove checkout.
+6 PASS Build a portal with locker codes and bike racks. Remove bike racks.
+7 PASS Create a website with pricing tables and tax estimates. Exclude pricing tables.
+8 PASS Build a site with gift cards and guest lists. Drop gift cards.
+9 PASS Build a portal with staff login and customer login. Remove staff login.
+10 PASS Build a website with full-text search and a budget of £800. Budget £900.
+11 PASS Design a logo for our cafe. Deliver final artwork only. Include editable files.
+12 PASS Build a mobile app. Deliver the installable build only. Publish to the app stores.
+13 PASS Build a travel site. Deliver files only. You must launch the site.
+14 PASS Create a donor portal. You must publish the site. Deliver files only.
+15 PASS Build a shop. Wait for the photos. Launch without photos.
+16 PASS Build a website. Launch without photos. Wait for the photos.
+17 PASS Add search. No payments. Include payments.
+18 PASS Add a calendar. No chat. Add chat.
+19 PASS Build an archive with object IDs and photo credits. Remove photo credits.
+20 PASS Build an app with offline mode and audio guides. Replace offline mode with PDF export.
+21 PASS Build a dashboard. We need five pages. We need six pages.
+22 PASS Create a site. Budget is ₹18,000. Budget is ₹21,000.
+23 PASS Design prototype due 4 Jan 2027. Launch by 6 Feb 2027. Move the design deadline to 7 January 2027.
+24 PASS Print proofs due 8 May 2027. Copy review due 4 May 2027. Move the print proofs to 10 May 2027.
+25 PASS Create a website. Deadline 2027-01-23. Deadline 2027-02-01.
+26 PASS Build a site without ads or cookies. Add ads.
+27 PASS Create a music portal with track lists and creator profiles. Remove track lists.
+28 PASS Build a portal with maps and incident reports. Remove incident reports.
+29 PASS Create a service site with waitlists and booking. Exclude booking.
+30 PASS Build a website with member login and donation tracking. Remove login.
+{ missing: 0, unsupported: 0, wrongUpdate: 0 }

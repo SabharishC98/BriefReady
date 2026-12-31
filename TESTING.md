@@ -1,5 +1,81 @@
 # Test evidence · 31 December 2026 UTC
 
+[Judging audit and proposal comparison](JUDGING_AUDIT.md) · [Five-freelancer pilot protocol](PILOT.md)
+
+## Latest verification · 31 December 2026 IST
+
+[Review branch](https://github.com/SabharishC98/BriefReady/tree/review/briefready-recovery-accessibility) · This revision is separate from main. The production tests use a loopback server. A public demo URL remains unverified.
+
+| Check | Passed |
+|---|---:|
+| TypeScript, offline generation and production build | All three |
+| Vitest | 173/173 |
+| Scripted proposal audit | 30/30 |
+| Existing Chrome browser suite, production and standalone | 16/16 and 12/12 |
+| Stress suite on Chrome, Edge and Firefox, production and standalone | 10/10 and 9/9 per browser |
+
+The 85 passing browser cases include repeated scenarios on different browsers and editions. Mobile checks used emulation. No physical phone was available. Live Gemini returned four source-matched candidates on a synthetic museum request. See [test evidence](TESTING.md) for the scope and timing of the checks.
+
+### Recovery, accessibility and complex requests · latest pass
+
+The previous judging build passed 138 Vitest cases. This pass adds 30 parsing and 5 encrypted-storage cases. Fifteen of the first 19 parsing probes failed before the fixes. Later probes added invalid neighbouring dates, budget exclusions, priced features, inline and unbulleted headings, and additional leading conditions. The final suite passed 173/173. The proposal audit was rerun independently.
+
+The 85 standard browser cases above exclude these additional checks.
+
+- The recovery workflow passed on Chrome, Edge and Firefox on loopback and over file URLs. Recovery verifies opt-in, ciphertext, passphrase failure, restored evidence and question edits, checklist completion, manual lock, competing tabs, deletion, quota failures, unavailable storage and no outbound POST during the synthetic workflow. Use one editing tab. The change detector is not a collaborative editing protocol.
+- Chrome ran axe-core 4.14.1 on entry, guide, recovery, evidence, source dialog, reply, comparisons, questions and the reviewed document in both editions. The baseline flagged seven source labels. The final runs reported no violations under the selected WCAG A/AA tags. Keyboard checks covered skip navigation, Escape focus return, section focus and forced-colour reflow at 320 pixels. This is automated evidence only. It cannot establish full WCAG conformance or screen reader usability.
+- A fresh live Gemini call with the synthetic museum request returned HTTP 200 and four exact quotes. Full-text search was retained, advertising was excluded, the tentative audio guides stayed out of both copied outputs and no late-content question appeared. The standard browser tests used an empty key and mocks.
+- During concurrent verification Firefox timed out once loading the first standalone page. An isolated rerun passed. The initial two-tab test used an incompatible Playwright convenience context. Switching to an explicit browser context allowed the real second page to run.
+
+With Node 24, npm ci, a loopback production server and a compatible browser, run the following commands. Set CHROMIUM_PATH for a system browser or install Playwright Chromium. Append --offline to each browser command for the file edition. The stress and recovery scripts also accept --firefox with Playwright Firefox installed.
+
+    npm run typecheck
+    npm test
+    node tests/proposal-audit.mjs
+    npm run offline
+    npm run build
+    node tests/browser.mjs
+    node tests/stress-browser.mjs
+    node tests/recovery.mjs
+    node tests/accessibility.mjs
+
+### Historical judging audit
+
+The earlier stress build passed 128 Vitest checks and 79 browser cases. The current build adds ten engine checks in tests/judging.test.ts and three Chrome journeys in each edition. The tests verify a reply cannot disappear behind a status filter, disputes can be resolved from the brief, the private evidence record carries location references, and launch rules appear as acceptance decisions. Print and mobile handover cases cover agreement and contradiction. No new live call was made during this audit.
+
+Run **node tests/proposal-audit.mjs** with Node 24. See [30 scripted journeys](reports/proposal-audit.txt). The script attempts every available approval, checks two labelled requirements and a seeded uncertainty, adds one reply, tries approval before reconciliation, dismisses the superseded item and approves the replacement. It checks both generated text formats. All 60 tracked items were present initially. Zero cases admitted an unverified quote or a seeded uncertain clause. Zero updates failed the scripted checks. These are narrow, deterministic assertions with overlapping examples, not an independent human accuracy estimate. The real copy controls are tested separately in Playwright.
+
+### Stress pass
+
+The 37 cases in tests/stress.test.ts include ten feature removal and restoration sequences. The first 20 cases exposed 18 failures on the previous implementation. Six further failures covered retention duplication, audience-specific changes, disabling sign-in, ambiguous rescheduling, mixed polarity and replacing then removing a feature. A live copy check exposed a final false dependency between full-text search and late content.
+
+Chrome 156.0.8078.74 and Edge 159.0.4402.78 used native clipboard readback on loopback. Firefox 162.0.1 and all standalone runs exercised the manual copy dialog. The stress harness compares every copied scope item to the visible checklist, accounting for section order, exclusion prefixes and Windows line endings. It also checks expected and forbidden text, conflicting questions and overflow. Five small-screen journeys run twice per context at widths from 320 to 390 CSS pixels. No forced clicks or fixed waits. Headless desktop engines do not reproduce physical keyboards or every device-specific behaviour.
+
+[Chrome clipboard transcript](reports/stress-chrome.txt) · [Edge clipboard transcript](reports/stress-edge.txt) · [Firefox copy transcript](reports/stress-firefox.txt) · [Chrome standalone transcript](reports/stress-offline.txt). Transcripts show the scope and acceptance sections. Assertions also inspect the full copied text.
+
+The real no-key route returned 503. Mock responses cover provider failure and repeated-quote uncertainty. Separately, two live calls through the local consent UI returned HTTP 200 for the same synthetic museum request. One was a baseline and one followed the extraction fixes. Each returned four exact quotes. The second check verified both copy dialogs after approval. The portal and full-text search were included, advertising was excluded, and tentative audio guides stayed out. The final late-content question change was then verified locally and in the browser matrix. No further live call was required. Provider availability and future outputs may vary.
+
+To repeat, start the production server on loopback with an empty Gemini key, set URL and CHROMIUM_PATH for Chrome or Edge, then run node tests/stress-browser.mjs and node tests/stress-browser.mjs --offline. Install the Playwright Firefox browser and append --firefox to each command for Firefox. These scripted runs do not send prompts to Gemini. Use a test desktop because the native clipboard checks overwrite clipboard contents.
+
+## Historical regression pass · 31 December 2026 IST
+
+[BriefReady on GitHub](https://github.com/SabharishC98/BriefReady) is public per the participant. Results apply to this working tree. Signed-out access and the remote revision were not checked.
+
+| Check | Result |
+|---|---|
+| TypeScript, standalone generation and Next.js webpack production build | Passed |
+| Vitest | 91/91 |
+| Playwright, loopback production with empty Gemini key | 13/13 |
+| Playwright, regenerated standalone file | 9/9 |
+
+Chrome 156.0.8078.74 on Windows. These are automated synthetic checks. Gemini success and failure used mocked responses. The real missing-key route returned 503. No live inference was verified in this pass. Earlier runs follow below.
+
+The initial production mouse and touch attempts at 320×568 timed out. Standalone transitioned but failed the added focus check. After the layout fix both editions passed immediate click and tap without forced actions or test sleeps. The browser suite also checks copied brief and checklist text after dismissing the original login decision and approving its removal.
+
+The 19 cases in tests/decisions.test.ts include composite budgets, unfamiliar features, coordinated operations, independent milestones, uncertainty and polarity disagreement, exclusion context, canonical conflict pairs, and preservation of approved handover scenarios. The first baseline run had 14 failures among 15 new tests. Four further cases were added during development. The earlier reports directory remains historical.
+
+## Historical cloud run
+
 Cloud Linux, Node 24.24.0, npm 11.21.3, Chromium 158.0.8127.0. All messages were synthetic. Browser runs used fresh Playwright contexts, with no authentication or persistent storage. All counts below are from the final suite and exclude reruns.
 
 | Target | Passed | Failed | Skipped within suite | Raw evidence |
@@ -28,7 +104,7 @@ An early typecheck ran before Desk existed. The production server needed explici
 reports/reinstall.txt covers a separate extraction of the release candidate, npm ci using the cloud npm cache, typecheck, Vitest, generation and byte comparison of the standalone HTML, production build and standalone browser checks. These repeat checks are excluded from the totals. npm warnings about the environment proxy and esbuild install-script policy are retained. The ZIP does not contain dependencies. A new machine needs package access for a source build. The included standalone file works without an install.
 
 
-## Round 2 Bug-Fix & Live Verification · 31 December 2026 IST
+## Historical Round 2 Bug-Fix & Live Verification · 31 December 2026 IST
 
 Windows 11, Node v24.13.1, Chrome 156.0.8078.74. Historical counts above are preserved as-is; updated suite results after Phase 1–8 fixes:
 

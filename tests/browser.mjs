@@ -48,9 +48,17 @@ const reply = async (p, text) => {
   await p.locator("dialog textarea").fill(text);
   await click(p, "Review reply");
 };
-async function run(name, fn, width = 1280, clipboard = false) {
+async function run(
+  name,
+  fn,
+  width = 1280,
+  clipboard = false,
+  height = 820,
+  hasTouch = false,
+) {
   const ctx = await browser.newContext({
-    viewport: { width, height: 820 },
+    viewport: { width, height },
+    hasTouch,
     permissions: clipboard ? ["clipboard-read", "clipboard-write"] : [],
   });
   const p = await ctx.newPage(),
@@ -75,6 +83,33 @@ async function run(name, fn, width = 1280, clipboard = false) {
   } finally {
     await ctx.close();
   }
+}
+for (const action of ["click", "tap"]) {
+  await run(
+    "320x568 immediate sample " + action,
+    async (p) => {
+      await p
+        .locator("#request")
+        .evaluate((el) =>
+          el.addEventListener(
+            "focus",
+            () => (document.body.dataset.sampleFocus = "yes"),
+          ),
+        );
+      await button(p, "Studio website")[action]();
+      await button(p, "Review request")[action]();
+      await has(p, "Check the evidence");
+      assert.equal(
+        await p.locator("body").getAttribute("data-sample-focus"),
+        null,
+        "sample stole textarea focus",
+      );
+    },
+    320,
+    false,
+    568,
+    action === "tap",
+  );
 }
 for (const mobile of [false, true]) {
   await run(
@@ -230,6 +265,29 @@ await run(
   },
   360,
 );
+await run("reconciled removal in both copied outputs", async (p) => {
+  await start(p, "Build a website with login and search.");
+  for (const q of ["website", "login", "search"])
+    await click(locate(p, q), "Approve");
+  await reply(p, "Remove login.");
+  await has(p, "Conflict");
+  await click(locate(p, /^“login”$/), "Dismiss");
+  await click(locate(p, "Remove login."), "Approve");
+  await click(p, "Brief & checklist");
+  for (const action of ["Copy brief", "Copy checklist"]) {
+    await click(p, action);
+    const value = await p.locator("dialog textarea").inputValue();
+    assert.match(value, /search/);
+    assert.match(
+      value,
+      action === "Copy brief"
+        ? /Exclusions\n• Remove login\./
+        : /Verify excluded: Remove login\./,
+    );
+    assert.doesNotMatch(value, /^(?:• |\[ \] )login$/im);
+    await p.keyboard.press("Escape");
+  }
+});
 if (!offline) {
   if (process.env.CHECK_NO_KEY === "1")
     await run(
@@ -292,6 +350,55 @@ if (!offline) {
       },
     );
 }
+await run(
+  "reply stays visible after filtering and shows its impact",
+  async (p) => {
+    await start(p, "Add search. Add registration. Budget £800.");
+    for (const q of ["Add search.", "Add registration.", "Budget £800."])
+      await click(locate(p, q), "Approve");
+    await click(p, "Confirmed (3)");
+    await reply(p, "Remove registration.");
+    await locate(p, "Remove registration.").waitFor();
+    await has(p, "1 reopened");
+    await has(p, "2 earlier approvals kept");
+    await click(p, "Brief & checklist");
+    await has(p, "Review conflicts");
+    await click(p, "Review conflicts");
+    assert.equal(await p.locator(".fact").count(), 2);
+    await click(locate(p, "Add registration."), "Dismiss");
+    await click(locate(p, "Remove registration."), "Approve");
+    await click(p, "Brief & checklist");
+    await click(p, "Copy checklist");
+    const value = await p.locator("dialog textarea").inputValue();
+    assert.match(value, /Verify excluded: Remove registration/);
+    assert.doesNotMatch(value, /Add registration/);
+  },
+  360,
+);
+await run("print scenario copies a useful decision", async (p) => {
+  await start(p, "Design a logo for a theatre.");
+  await click(p, "Done tests");
+  await click(p, "Copy scenario");
+  const value = await p.locator("dialog textarea").inputValue();
+  assert.match(value, /editable/i);
+  assert.doesNotMatch(value, /site|publish/i);
+});
+await run("separate source record and late rule", async (p) => {
+  await start(p, "Build a website. Launch without photos.");
+  await click(locate(p, "Launch without photos."), "Approve");
+  await click(p, "Brief & checklist");
+  await p.getByText("Evidence record · private review").click();
+  await click(p, "Copy evidence record");
+  assert.match(
+    await p.locator("dialog textarea").inputValue(),
+    /Request · line 1 · column 18/,
+  );
+  await p.keyboard.press("Escape");
+  await click(p, "Copy checklist");
+  const text = await p.locator("dialog textarea").inputValue();
+  assert.match(text, /If content is late/);
+  assert.doesNotMatch(text, /Verify excluded|column 18/);
+});
 await browser.close();
 console.log(new Date().toISOString(), { passed, failed });
 if (failed) process.exitCode = 1;

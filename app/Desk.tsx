@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useRecovery } from "./useRecovery";
+import { useState, useRef, useEffect, useMemo } from "react";
 import {
   ArrowRight,
   ArrowUp,
@@ -38,6 +39,8 @@ import {
   validate,
   issues,
   accepted,
+  dated,
+  documentFacts,
   acceptance,
   approve,
   reply,
@@ -45,13 +48,20 @@ import {
   change,
   conflicts,
   mask,
-  scenarios,
+  scenariosFor,
+  excluded,
+  receipts,
   resolveCase,
-  isWebProject,
 } from "./engine";
 import type { Suggestion, Fact, Review, Topic } from "./engine";
 const tabs = ["Evidence", "Done tests", "Questions", "Brief & checklist"];
-const filterTabs = ["All", "Pending", "Confirmed", "Unclear", "Conflicts"] as const;
+const filterTabs = [
+  "All",
+  "Pending",
+  "Confirmed",
+  "Unclear",
+  "Conflicts",
+] as const;
 type FilterTab = (typeof filterTabs)[number];
 const icons = [Search, Scale, MessageSquare, ClipboardList];
 const sampleIcons = [Palette, Store, MousePointer2];
@@ -76,8 +86,13 @@ function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    const previous = document.activeElement;
     d.showModal();
-    return () => d.close();
+    return () => {
+      d.close();
+      if (previous instanceof HTMLElement && previous.isConnected)
+        previous.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -122,7 +137,73 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
     [copyText, showCopy] = useState(""),
     [undoStack, setUndoStack] = useState<Review[]>([]),
     [filter, setFilter] = useState<FilterTab>("All"),
-    [occurrences, setOccurrences] = useState<{ start: number; context: string }[]>([]);
+    [occurrences, setOccurrences] = useState<
+      { start: number; context: string }[]
+    >([]);
+  const draft = useMemo(
+    () => ({
+      text,
+      r,
+      answer,
+      tab,
+      sample,
+      custom,
+      hidden,
+      order,
+      written,
+      extra,
+    }),
+    [text, r, answer, tab, sample, custom, hidden, order, written, extra],
+  );
+  const recovery = useRecovery(draft);
+  const [deleting, setDeleting] = useState(false);
+  async function recover(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const password = String(data.get("passphrase") || "");
+    if (
+      !recovery.saved &&
+      (password.trim().length < 12 || password !== data.get("repeat"))
+    ) {
+      error("Enter at least 12 characters and repeat the same passphrase.");
+      return;
+    }
+    error("");
+    wait(true);
+    try {
+      if (recovery.saved) {
+        const loaded = await recovery.restore(password);
+        setText(loaded.text);
+        setR(loaded.r);
+        setAnswer(loaded.answer);
+        setSample(loaded.sample);
+        setCustom(loaded.custom);
+        setHidden(loaded.hidden);
+        setOrder(loaded.order);
+        setWritten(loaded.written);
+        addExtra(loaded.extra);
+        setFilter("All");
+        setSource(0);
+        select(loaded.r.facts[0]?.id || "");
+        setUndoStack([]);
+        setService("");
+        go(loaded.tab);
+        notify("Draft restored. Autosave is on.");
+      } else {
+        await recovery.start(password);
+        notify("Encrypted recovery is on.");
+      }
+      form.reset();
+      setModal("");
+    } catch {
+      error(
+        recovery.saved
+          ? "Could not unlock the draft. Check your passphrase. A damaged or expired draft cannot be recovered."
+          : "Could not save here. Check browser storage and use one tab.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   const editSessionActive = useRef(false);
   const input = useRef<HTMLTextAreaElement>(null),
     desk = useRef<HTMLHeadingElement>(null),
@@ -130,7 +211,13 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
   const active = r.sources.length > 0,
     approved = accepted(r),
     idFact = r.facts.find((f) => f.id === sel),
-    allIssues = issues(r);
+    allIssues = issues(r),
+    disputes = allIssues.filter((q) => q.kind === "Conflict"),
+    latest = r.sources.length - 1,
+    reopened = r.facts.filter(
+      (f) => f.reopenedBy === latest && conflicts(r, f).length,
+    ),
+    comparisons = scenariosFor(r);
   const questions = [...allIssues, ...custom]
     .filter((q) => !hidden.includes(q.key))
     .map((q) => ({ ...q, text: written[q.key] ?? q.text }))
@@ -153,12 +240,18 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
         m.getBoundingClientRect().top - box.getBoundingClientRect().top - 65;
     }
   }, [sel, tab, r.sources.length]);
-  function go(i: number) {
+  function go(i: number, section = false) {
     setTab(i);
     setEdit("");
     editSessionActive.current = false;
     error("");
     requestAnimationFrame(() => {
+      if (section) {
+        const heading = document.querySelector<HTMLElement>(".right .desc h2");
+        heading?.focus({ preventScroll: true });
+        heading?.scrollIntoView({ block: "nearest" });
+        return;
+      }
       desk.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     });
@@ -236,7 +329,18 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
       wait(false);
     }
   }
-  function reset(keep: boolean) {
+  function reset(keep: boolean, lock = false) {
+    if (lock) recovery.lock();
+    if (!lock && recovery.enabled && !recovery.erase()) {
+      error("Could not delete this draft. Check browser storage first.");
+      return;
+    }
+    resetQuestions();
+    setManual("");
+    showCopy("");
+    setOccurrences([]);
+    setService("");
+    select("");
     setR(blank);
     setModal("");
     setUndoStack([]);
@@ -282,6 +386,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
     }
     const next = reply(r, answer);
     commit(next);
+    setFilter("All");
     const f = next.facts[r.facts.length];
     if (f) select(f.id);
     setAnswer("");
@@ -290,9 +395,18 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
     notify("Reply added for review. Approve each change.");
   }
   function addOccurrence(startIdx: number) {
+    setFilter("All");
     const t = r.sources[source];
     const f = fact(t, source, startIdx, manual, category, true);
-    const existing = r.facts.find((a) => a.id === f.id);
+    const existing = r.facts.find(
+      (a) =>
+        a.id === f.id ||
+        (a.source === source &&
+          (a.risk.startsWith("Gemini flagged") ||
+            a.risk.startsWith("Conflicting interpretation")) &&
+          a.start < startIdx + manual.length &&
+          startIdx < a.start + a.quote.length),
+    );
     if (existing?.risk.startsWith("Check the meaning")) {
       update(existing, f);
       select(f.id);
@@ -352,6 +466,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
   function open(which: string) {
     error("");
     setOccurrences([]);
+    setDeleting(false);
     setModal(which);
   }
   function move(i: number, k: number) {
@@ -364,6 +479,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
       const prev = undoStack[undoStack.length - 1];
       setUndoStack((s) => s.slice(0, -1));
       setR(prev);
+      setFilter("All");
       select(prev.facts[0]?.id || "");
       setEdit("");
       editSessionActive.current = false;
@@ -371,7 +487,12 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
     }
   }
   const sources = (
-    <div className="scroll">
+    <div
+      className="scroll"
+      role="region"
+      aria-label="Source messages"
+      tabIndex={0}
+    >
       {r.sources.map((s, i) => {
         const f = idFact?.source === i ? idFact : undefined;
         return (
@@ -401,7 +522,11 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
       yes = approved.includes(f),
       status = blocked ? "Conflict" : f.status;
     return (
-      <article className={"fact " + (sel === f.id ? "chosen" : "")} key={f.id}>
+      <article
+        aria-label={f.topic + " · " + f.quote}
+        className={"fact " + (sel === f.id ? "chosen" : "")}
+        key={f.id}
+      >
         <div className="row">
           <div className="line">
             <span className={"badge " + status}>{status}</span>
@@ -412,7 +537,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
           </div>
           <button
             className="mini"
-            aria-label={"Locate " + f.quote}
+            aria-label={"Source for " + f.quote}
             onClick={() => showEvidence(f)}
           >
             <PanelLeft />
@@ -422,6 +547,9 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
         <button className="quote" onClick={() => showEvidence(f)}>
           “{f.quote}”
         </button>
+        {f.context && f.context !== f.quote && (
+          <p className="hint">Context · {f.context}</p>
+        )}
         {f.negative && (
           <p className="hint">
             Contains a restriction. Keep the negative wording.
@@ -445,6 +573,10 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                 value={f.topic}
                 onChange={(e) => {
                   const topic = e.target.value as Topic;
+                  if (!f.risk.startsWith("Check the meaning")) {
+                    update(f, { topic, risk: f.risk });
+                    return;
+                  }
                   const next = fact(
                     r.sources[f.source],
                     f.source,
@@ -509,9 +641,9 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
         ) : null}
         {(f.brief !== f.quote || f.task !== f.quote) && edit !== f.id && (
           <div className="notice">
-            Brief · {f.brief}
+            Brief · {dated(f, f.brief)}
             <br />
-            Task · {f.task}
+            Task · {dated(f, f.task)}
           </div>
         )}
         <div className="actions">
@@ -561,7 +693,10 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
             </button>
           )}
           <button
-            onClick={() => update(f, { status: "Dismissed", done: false })}
+            onClick={() => {
+              update(f, { status: "Dismissed", done: false });
+              if (filter === "Conflicts") setFilter("All");
+            }}
           >
             Dismiss
           </button>
@@ -585,6 +720,9 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
   );
   return (
     <>
+      <a className="skip" href={active ? "#sections" : "#request"}>
+        {active ? "Skip to review sections" : "Skip to client request"}
+      </a>
       <header>
         <div className="bar">
           <div className="brand">
@@ -612,6 +750,26 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
           </div>
         </div>
       </header>
+      <div className="recovery">
+        <button onClick={() => open("draft")}>
+          <LockKeyhole />
+          {recovery.enabled
+            ? "Manage draft"
+            : recovery.saved
+              ? "Saved draft"
+              : "Draft recovery"}
+        </button>
+        <small role="status">
+          {recovery.message ||
+            (recovery.enabled
+              ? recovery.saving
+                ? "Saving…"
+                : "Saved · encrypted"
+              : recovery.saved
+                ? "Locked on this device"
+                : "Off · tab only")}
+        </small>
+      </div>
       {!active ? (
         <main className="entry">
           <div className="intro">
@@ -637,7 +795,10 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
             </div>
             <textarea
               ref={input}
+              autoComplete="off"
               id="request"
+              aria-invalid={!!err && !modal}
+              aria-describedby={err && !modal ? "request-error" : undefined}
               placeholder="Paste an email, chat or rough brief here…"
               value={text}
               maxLength={8000}
@@ -651,7 +812,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               }}
             />
             {err && !modal && (
-              <p className="error" role="alert">
+              <p id="request-error" className="error" role="alert">
                 {err}
               </p>
             )}
@@ -659,6 +820,10 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               {text ? (
                 <button
                   onClick={() => {
+                    if (recovery.enabled && !recovery.erase()) {
+                      error("Unable to erase the saved draft.");
+                      return;
+                    }
                     setText("");
                     error("");
                     setSample(-1);
@@ -704,7 +869,6 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                       setText(s.text);
                       setSample(i);
                       error("");
-                      input.current?.focus();
                     }}
                   >
                     <span>
@@ -718,8 +882,8 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
             </div>
           </section>
           <p className="foot">
-            No sign-in required. Your draft stays in this tab until you refresh
-            or leave.
+            No sign-in required. Turn on draft recovery to resume after a
+            refresh.
           </p>
         </main>
       ) : (
@@ -754,7 +918,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                 </button>
               </div>
               {sources}
-              <div className="progress">
+              <div className="progress" aria-live="polite" aria-atomic="true">
                 <div className="row">
                   <strong>{approved.length} confirmed</strong>
                   <small>
@@ -781,14 +945,14 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               </button>
             </aside>
             <div className="right">
-              <nav aria-label="Review sections">
+              <nav id="sections" tabIndex={-1} aria-label="Review sections">
                 {tabs.map((t, i) => {
                   const I = icons[i];
                   return (
                     <button
                       key={t}
                       aria-pressed={tab === i}
-                      onClick={() => go(i)}
+                      onClick={() => go(i, true)}
                     >
                       <I />
                       {t}
@@ -799,7 +963,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               {tab === 0 ? (
                 <>
                   <div className="desc">
-                    <h2>Check the evidence</h2>
+                    <h2 tabIndex={-1}>Check the evidence</h2>
                     <p>
                       Approve only what the words support. Select a quote to see
                       it in context. Resolve conflicts by dismissing the
@@ -808,7 +972,15 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                   </div>
                   {r.sources.length > 1 && (
                     <div className="notice">
-                      <b>Reply {r.sources.length - 1} review</b>
+                      <b>Reply {latest} review</b>
+                      <p>
+                        {reopened.length} reopened ·{" "}
+                        {approved.filter((f) => f.source < latest).length}{" "}
+                        earlier approvals kept
+                      </p>
+                      {reopened.map((f) => (
+                        <p key={f.id}>Reopened · “{f.quote}”</p>
+                      ))}
                       <p>
                         {
                           r.facts.filter(
@@ -831,16 +1003,25 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                       </p>
                     </div>
                   )}
-                  <div className="actions filters" role="group" aria-label="Filter items">
+                  <div
+                    className="actions filters"
+                    role="group"
+                    aria-label="Filter items"
+                  >
                     {filterTabs.map((ft) => {
-                      const activeFacts = r.facts.filter((f) => f.status !== "Dismissed");
+                      const activeFacts = r.facts.filter(
+                        (f) => f.status !== "Dismissed",
+                      );
                       const count =
                         ft === "All"
                           ? activeFacts.length
                           : ft === "Conflicts"
-                            ? activeFacts.filter((f) => conflicts(r, f).length > 0).length
+                            ? activeFacts.filter(
+                                (f) => conflicts(r, f).length > 0,
+                              ).length
                             : activeFacts.filter(
-                                (f) => f.status === ft && !conflicts(r, f).length,
+                                (f) =>
+                                  f.status === ft && !conflicts(r, f).length,
                               ).length;
                       return (
                         <button
@@ -858,7 +1039,8 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                     .filter((f) => f.status !== "Dismissed")
                     .filter((f) => {
                       if (filter === "All") return true;
-                      if (filter === "Conflicts") return conflicts(r, f).length > 0;
+                      if (filter === "Conflicts")
+                        return conflicts(r, f).length > 0;
                       return f.status === filter && !conflicts(r, f).length;
                     })
                     .sort((a, b) => b.source - a.source)
@@ -899,15 +1081,14 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               ) : tab === 1 ? (
                 <>
                   <div className="desc">
-                    <h2>Would this count as done?</h2>
+                    <h2 tabIndex={-1}>Would this count as done?</h2>
                     <p>
-                      Two hypothetical tests. Compare the outcomes with your
-                      client. Only an approved quote can settle a rule.
+                      Compare these hypothetical outcomes with your client. Only
+                      an approved quote can settle a rule.
                     </p>
                   </div>
-                  {scenarios.map((s) => {
+                  {comparisons.map((s) => {
                     const resolved = resolveCase(r, s);
-                    const { logoOrPrintOnly } = isWebProject(r);
                     const matchedOption = s.options.find(
                       (o) => o[0] === resolved?.choice,
                     );
@@ -915,12 +1096,6 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                       <section key={s.topic} className="panel">
                         <div className="eyebrow">{s.topic}</div>
                         <h2>{s.title}</h2>
-                        {s.topic === "Handover" && logoOrPrintOnly && !resolved && (
-                          <p className="hint">
-                            Website hosting is not required for a non-web
-                            deliverable unless explicitly requested.
-                          </p>
-                        )}
                         <div className="pair">
                           {s.options.map(([id, title, result, body]) => (
                             <div
@@ -972,7 +1147,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               ) : tab === 2 ? (
                 <>
                   <div className="desc">
-                    <h2>Questions for the client</h2>
+                    <h2 tabIndex={-1}>Questions for the client</h2>
                     <p>
                       Ranked by estimated number of affected deliverables and
                       features. Edit, move or hide questions before copying.
@@ -994,7 +1169,9 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                       {q.affects && q.affects.length > 0 && (
                         <small className="hint">
                           Affects: {q.affects.slice(0, 3).join(", ")}
-                          {q.affects.length > 3 ? ` (+${q.affects.length - 3} more)` : ""}
+                          {q.affects.length > 3
+                            ? ` (+${q.affects.length - 3} more)`
+                            : ""}
                         </small>
                       )}
                       <textarea
@@ -1073,7 +1250,25 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               ) : (
                 <>
                   <div className="desc">
-                    <h2>Quote-ready scope</h2>
+                    <h2 tabIndex={-1}>Reviewed scope</h2>
+                    {disputes.length > 0 && (
+                      <div className="notice">
+                        <p>
+                          {disputes.length} unresolved{" "}
+                          {disputes.length === 1 ? "conflict" : "conflicts"}.
+                          Disputed items stay out of both copies.
+                        </p>
+                        <button
+                          className="outline"
+                          onClick={() => {
+                            setFilter("Conflicts");
+                            go(0);
+                          }}
+                        >
+                          Review conflicts
+                        </button>
+                      </div>
+                    )}
                     <p>
                       Only approved items appear here. Edit either wording to
                       send it back for evidence review. Check off work as you
@@ -1092,6 +1287,31 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                       </button>
                     ))}
                   </div>
+                  {approved.length > 0 && (
+                    <details className="panel">
+                      <summary>Evidence record · private review</summary>
+                      <p>
+                        Includes original quotes and surrounding text, which may
+                        contain contact details or unapproved wording. Check
+                        before sharing.
+                      </p>
+                      <pre
+                        className="preserve"
+                        style={{
+                          whiteSpace: "pre-wrap",
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {receipts(r)}
+                      </pre>
+                      <button
+                        className="outline"
+                        onClick={() => copy(receipts(r))}
+                      >
+                        Copy evidence record
+                      </button>
+                    </details>
+                  )}
                   {approved.length === 0 && (
                     <section className="panel">
                       <h3>Scope — To be confirmed</h3>
@@ -1104,7 +1324,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                       </button>
                     </section>
                   )}
-                  {approved.map((f) => (
+                  {documentFacts(r).map((f) => (
                     <section key={f.id} className="panel">
                       <div className="row">
                         <strong>{f.topic}</strong>
@@ -1112,6 +1332,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                           onClick={() => {
                             select(f.id);
                             go(0);
+                            setFilter("All");
                             setEdit(f.id);
                             requestAnimationFrame(() =>
                               document
@@ -1127,8 +1348,8 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                         </button>
                       </div>
                       <p>
-                        {f.negative && <strong>Exclusion · </strong>}
-                        {f.brief}
+                        {excluded(f) && <strong>Exclusion · </strong>}
+                        {dated(f, f.brief)}
                       </p>
                       <label className="tick">
                         <input
@@ -1136,12 +1357,14 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                           checked={f.done}
                           onChange={() => update(f, { done: !f.done })}
                         />
-                        {f.negative ? "Verify excluded: " + f.task : f.task}
+                        {excluded(f)
+                          ? "Verify excluded: " + f.task
+                          : dated(f, f.task)}
                       </label>
                       {(f.source > 0 || f.choice || f.negative) && (
                         <p className="notice">
                           Acceptance check ·{" "}
-                          {f.negative
+                          {excluded(f)
                             ? `Confirm excluded: “${f.quote}”`
                             : acceptance(f)}
                         </p>
@@ -1159,7 +1382,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               )}
               {tab < 3 && (
                 <div className="next">
-                  <button className="outline" onClick={() => go(tab + 1)}>
+                  <button className="outline" onClick={() => go(tab + 1, true)}>
                     Next · {tabs[tab + 1]}
                     <ChevronRight />
                   </button>
@@ -1179,6 +1402,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
           title={
             (
               {
+                draft: "Private draft recovery",
                 help: "How to review",
                 privacy: "Your data",
                 gemini: "Review before sharing",
@@ -1198,6 +1422,122 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
             }
           }}
         >
+          {modal === "draft" && (
+            <>
+              <p>
+                Save one encrypted review in this browser. It includes the
+                original messages, edits, approvals, checklist, questions and
+                reply in progress. Undo history stays in memory.
+              </p>
+              <p>
+                Recovery expires 24 hours after the last save. Expired data is
+                removed when BriefReady is next open. Use the same browser and
+                address. Avoid shared devices.
+              </p>
+              {recovery.unavailable ? (
+                <p role="alert">
+                  Secure storage is unavailable here. You can still review and
+                  copy locally.
+                </p>
+              ) : recovery.enabled ? (
+                <>
+                  <p>
+                    Autosave is on. Wait for “Saved” before leaving. Deleting
+                    the saved copy keeps your current review open.
+                  </p>
+                  <button
+                    className="primary"
+                    disabled={recovery.saving || !!recovery.message}
+                    onClick={() => reset(false, true)}
+                  >
+                    Lock draft
+                  </button>
+                </>
+              ) : recovery.saved && (active || text) ? (
+                <p>
+                  Open this address in a fresh tab to unlock the saved draft
+                  without replacing your current work.
+                </p>
+              ) : !recovery.saved && !text.trim() ? (
+                <p>Paste a request or select a sample first.</p>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    recover(e.currentTarget);
+                  }}
+                  autoComplete="off"
+                >
+                  <p>
+                    Your passphrase is never saved by BriefReady. A lost
+                    passphrase cannot be reset.
+                  </p>
+                  <label>
+                    Passphrase
+                    <input
+                      type="password"
+                      name="passphrase"
+                      autoComplete="off"
+                      minLength={12}
+                      required
+                      disabled={busy}
+                    />
+                  </label>
+                  {!recovery.saved && (
+                    <label>
+                      Repeat passphrase
+                      <input
+                        type="password"
+                        name="repeat"
+                        autoComplete="new-password"
+                        required
+                        disabled={busy}
+                      />
+                    </label>
+                  )}
+                  <p className="hint">
+                    Use at least 12 characters. Choose a unique, long
+                    passphrase.
+                  </p>
+                  <button disabled={busy} className="primary">
+                    {busy
+                      ? "Working…"
+                      : recovery.saved
+                        ? "Restore draft"
+                        : "Enable encrypted autosave"}
+                  </button>
+                </form>
+              )}
+              {recovery.saved && (
+                <div className="actions">
+                  {deleting ? (
+                    <>
+                      <p>The encrypted copy will be permanently deleted.</p>
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          if (recovery.erase()) {
+                            setModal("");
+                            notify("Saved draft deleted. Recovery is off.");
+                          } else
+                            error(
+                              "Could not delete this draft. Check browser storage.",
+                            );
+                        }}
+                      >
+                        Confirm deletion
+                      </button>
+                      <button onClick={() => setDeleting(false)}>Cancel</button>
+                    </>
+                  ) : (
+                    <button disabled={busy} onClick={() => setDeleting(true)}>
+                      Delete saved draft
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
           {modal === "help" && (
             <>
               <p>
@@ -1212,14 +1552,18 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                 3. Compare handover examples, copy your questions and add the
                 client’s reply. Resolve disagreements before sharing your brief.
               </p>
-              <p>Edits reset approval. Copy your work before refreshing.</p>
+              <p>
+                Edits reset approval. Copy your work or enable encrypted
+                recovery before refreshing.
+              </p>
             </>
           )}
           {["privacy", "gemini"].includes(modal) && (
             <>
               <p>
-                Local review runs in this tab. No account, saved draft or
-                automatic client messages. Replies stay local.
+                Local review needs no account. Optional recovery stores an
+                encrypted copy on this device. Replies stay local. Nothing is
+                sent to clients automatically.
               </p>
               {!offline && (
                 <p>
@@ -1311,7 +1655,9 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
               </label>
               {occurrences.length > 1 && (
                 <div className="notice">
-                  <strong>Multiple matches found. Choose the exact context:</strong>
+                  <strong>
+                    Multiple matches found. Choose the exact context:
+                  </strong>
                   <div className="actions" style={{ marginTop: 8 }}>
                     {occurrences.map((occ, idx) => (
                       <button
@@ -1343,8 +1689,9 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
           {["reset", "editSource"].includes(modal) && (
             <>
               <p>
-                This clears the review, replies, edits and approvals. Copy any
-                work you want to keep first.
+                This clears the review, replies, edits and approvals.{" "}
+                {recovery.enabled && "It also deletes this saved draft. "}Copy
+                any work you want to keep first.
               </p>
               <button
                 className="primary"

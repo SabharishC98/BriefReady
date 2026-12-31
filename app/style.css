@@ -680,3 +680,71 @@ dialog p {
     font-size: 24px;
   }
 }
+
+/* Keep both actions stable when the two labels barely fit on one line. */
+@media (max-width: 360px) {
+  .composeFoot .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+}
+
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  padding: 12px 18px;
+  background: white;
+  border-radius: 8px;
+  z-index: 30;
+  transform: translateY(-180%);
+}
+.skip:focus {
+  transform: none;
+}
+.recovery {
+  width: min(1180px,92%);
+  margin: 6px auto 0;
+  display: flex;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.recovery button {
+  color: var(--green);
+  font-size: 14px;
+}
+.recovery small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+dialog form label + label {
+  display: block;
+  margin-top: 12px;
+}
+.scroll:focus-visible, nav:focus, h1:focus-visible, .composer textarea:focus-visible {
+  outline: 3px solid #11644e;
+  outline-offset: 3px;
+}
+:focus-visible {scroll-margin: 18px}
+.tick { min-height: 40px; }
+.tick input { width: 24px; height: 24px; accent-color: var(--green) }
+summary { min-height: 30px; }
+.preserve, .hint, .message, .fact small {overflow-wrap: anywhere}
+@media (max-width: 440px) {
+  .recovery { justify-content: space-between; gap: 0; }
+  .recovery button {padding: 6px 2px;}
+  .recovery small {font-size: 12px;}
+  dialog {padding: 14px;}
+  input:not([type="checkbox"]),select,textarea {font-size:16px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important;}
+}
+@media (forced-colors: active) {
+  :focus-visible {outline: 3px solid Highlight!important;}
+  button, .badge {border: 1px solid ButtonText;}
+  [aria-pressed="true"],.chosen,.match { outline: 2px solid Highlight; }
+}

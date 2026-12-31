@@ -1,0 +1,87 @@
+2026-12-31T10:39:39.805Z 162.0.1 http://127.0.0.1:3195 copy dialog
+PASS 320 Bakery orders tap
+PASS 320 Design handoff click
+PASS 361 Studio website tap
+PASS 375 Bakery orders click
+PASS 390 Design handoff tap
+PROJECT BRIEF
+
+Project objective & deliverables
+• museum portal
+
+Pages and functionality
+• guided audio tours
+• full-text search
+
+Budget
+• a budget of £7,500
+
+Exclusions
+• Please drop sign-in
+DELIVERABLES CHECKLIST
+[ ] museum portal
+[ ] guided audio tours
+[ ] full-text search
+[ ] a budget of £7,500
+
+EXCLUSIONS (VERIFY ABSENT)
+[ ] Verify excluded: Please drop sign-in
+
+ACCEPTANCE CHECKS
+• Confirm excluded: “Please drop sign-in”
+PASS multiword removal + budget
+PROJECT BRIEF
+
+Timeline
+• Copy review due 4 April 2027.
+• Print proofs due 12 April 2027.
+• Move the accessibility audit to 10 April 2027.
+DELIVERABLES CHECKLIST
+[ ] Copy review due 4 April 2027.
+[ ] Print proofs due 12 April 2027.
+[ ] Move the accessibility audit to 10 April 2027.
+
+ACCEPTANCE CHECKS
+• Verify against the client’s reply: “Move the accessibility audit to 10 April 2027.”
+PASS new milestone after reconciliation
+PROJECT BRIEF
+
+Project objective & deliverables
+• Build a museum website
+
+Pages and functionality
+• analytics
+
+Exclusions
+• ads
+• cookies
+DELIVERABLES CHECKLIST
+[ ] Build a museum website
+[ ] analytics
+
+EXCLUSIONS (VERIFY ABSENT)
+[ ] Verify excluded: ads
+[ ] Verify excluded: cookies
+
+ACCEPTANCE CHECKS
+• Confirm excluded: “ads”
+• Confirm excluded: “cookies”
+PASS scoped exclusions and pronouns
+PROJECT BRIEF
+
+Handover
+• Deliver files only.
+DELIVERABLES CHECKLIST
+[ ] Deliver files only.
+
+ACCEPTANCE CHECKS
+• Verify the file handoff or publishing owner against “Deliver files only.”
+PASS one launch dispute and independent handover
+PROJECT BRIEF
+
+Pages and functionality
+• Add search.
+DELIVERABLES CHECKLIST
+[ ] Add search.
+PASS Gemini repeated quote
+{ passed: 10, failed: 0 }
