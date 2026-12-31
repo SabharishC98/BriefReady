@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 browser
+> node tests/browser.mjs --offline
+
+2026-12-31T04:46:54.191Z Standalone 158.0.8127.0
+PASS desktop fresh sample x2 + custom x2
+PASS 375px fresh sample x2 + custom x2
+PASS errors, keyboard, unknown excerpt, duplicate reply, undo
+PASS edits revoke approval, blocked invention, original change clears review
+PASS question editing, ranking, recovery and injection text
+PASS late content approval, contradictory replay and stale checklist
+2026-12-31T04:47:02.877Z { passed: 6, failed: 0 }

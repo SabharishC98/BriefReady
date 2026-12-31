@@ -1,0 +1,21 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 browser
+> node tests/browser.mjs
+
+2026-12-31T04:43:28.265Z Loopback production 158.0.8127.0
+FAIL desktop fresh sample x2 + custom x2 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+5 !== 4
+ []
+FAIL 375px fresh sample x2 + custom x2 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+5 !== 4
+ []
+PASS errors, keyboard, unknown excerpt, duplicate reply, undo
+PASS edits revoke approval, blocked invention, original change clears review
+PASS question editing, ranking, recovery and injection text
+PASS real Chromium clipboard round trip
+PASS mock Gemini success
+PASS mock Gemini failure falls back
+2026-12-31T04:43:35.205Z { passed: 6, failed: 2 }

@@ -1,0 +1,297 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+const offline = process.argv.includes("--offline");
+const url = offline
+  ? pathToFileURL(path.resolve("BriefReady.html")).href
+  : process.env.URL || "http://127.0.0.1:3000";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: ["--disable-gpu"],
+});
+console.log(
+  new Date().toISOString(),
+  offline ? "Standalone" : "Loopback production",
+  browser.version(),
+);
+let passed = 0,
+  failed = 0;
+const button = (p, name) => p.getByRole("button", { name, exact: true });
+const click = (p, name) => button(p, name).click();
+const locate = (p, text) =>
+  p
+    .locator(".fact")
+    .filter({ has: p.locator("button.quote").filter({ hasText: text }) })
+    .first();
+const has = async (p, text) =>
+  p.getByText(text, { exact: false }).first().waitFor();
+const fit = async (p) =>
+  assert(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+    "overflow",
+  );
+const reset = async (p) => {
+  await click(p, "New review");
+  await click(p, "Clear and start over");
+  assert.equal(await p.locator("#request").inputValue(), "");
+};
+const start = async (p, text) => {
+  await p.locator("#request").fill(text);
+  await p.locator("#request").press("Control+Enter");
+  await has(p, "Check the evidence");
+};
+const reply = async (p, text) => {
+  await click(p, "Add reply");
+  await p.locator("dialog textarea").fill(text);
+  await click(p, "Review reply");
+};
+async function run(name, fn, width = 1280, clipboard = false) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 820 },
+    permissions: clipboard ? ["clipboard-read", "clipboard-write"] : [],
+  });
+  const p = await ctx.newPage(),
+    errors = [];
+  p.setDefaultTimeout(3200);
+  p.on("pageerror", (e) => errors.push(e.message));
+  try {
+    if (!clipboard)
+      await p.addInitScript(() =>
+        Object.defineProperty(navigator, "clipboard", { value: undefined }),
+      );
+    await p.goto(url, { waitUntil: "networkidle" });
+    await fit(p);
+    await fn(p);
+    await fit(p);
+    assert.deepEqual(errors, []);
+    console.log("PASS", name);
+    passed++;
+  } catch (e) {
+    console.error("FAIL", name, String(e).slice(0, 700), errors);
+    failed++;
+  } finally {
+    await ctx.close();
+  }
+}
+for (const mobile of [false, true]) {
+  await run(
+    mobile
+      ? "375px fresh sample x2 + custom x2"
+      : "desktop fresh sample x2 + custom x2",
+    async (p) => {
+      for (let i = 0; i < 2; i++) {
+        await click(p, "Studio website");
+        await click(p, "Review request");
+        await has(p, "Check the evidence");
+        await fit(p);
+        const f = locate(p, "No online payments.");
+        await f.locator(".mini").click();
+        assert.equal(
+          await p.locator(mobile ? "dialog mark" : "aside mark").innerText(),
+          "No online payments.",
+        );
+        if (mobile) await p.keyboard.press("Escape");
+        await click(f, "Approve");
+        await click(p, "Done tests");
+        assert.equal(
+          await p.getByText("Hypothetical", { exact: true }).count(),
+          4,
+        );
+        await fit(p);
+        await click(p, "Questions");
+        await click(p, "Copy top 4");
+        const qs = await p.locator("dialog textarea").inputValue();
+        assert.match(qs, /4\. /);
+        await p.keyboard.press("Escape");
+        await click(p, "Add reply");
+        await click(p, "Try sample reply");
+        await click(p, "Review reply");
+        await click(locate(p, "Send upload-ready files"), "Approve");
+        await click(p, "Brief & checklist");
+        await has(p, "Acceptance check");
+        await click(p, "Copy brief");
+        const brief = await p.locator("dialog textarea").inputValue();
+        assert.match(brief, /No online payments/);
+        assert.doesNotMatch(brief, /Maybe add/);
+        await p.keyboard.press("Escape");
+        await reset(p);
+        await start(
+          p,
+          "Create a travel portal. Add search. Deliver files only.",
+        );
+        await click(locate(p, "Add search."), "Approve");
+        await click(locate(p, "Deliver files only."), "Approve");
+        await reply(p, "You must launch the site.");
+        await has(p, "Conflict");
+        await click(locate(p, "Deliver files only."), "Dismiss");
+        await click(locate(p, "You must launch"), "Approve");
+        await click(p, "Brief & checklist");
+        await has(p, "Verify launch");
+        await has(p, "Add search.");
+        await p.getByRole("checkbox").first().check();
+        await click(p, "Copy checklist");
+        assert.match(
+          await p.locator("dialog textarea").inputValue(),
+          /\[x\] Add search\./,
+        );
+        await p.keyboard.press("Escape");
+        await reset(p);
+      }
+    },
+    mobile ? 375 : 1280,
+  );
+}
+await run(
+  "errors, keyboard, unknown excerpt, duplicate reply, undo",
+  async (p) => {
+    await click(p, "Review request");
+    await has(p, "Paste a message first");
+    await p.locator("#request").fill("123");
+    await click(p, "Review request");
+    await has(p, "Include a few words");
+    await start(p, "Reticulate splines.");
+    await click(p, "Add exact excerpt");
+    await click(p, "Add for review");
+    await has(p, "Paste an exact excerpt");
+    await p.locator("dialog textarea").fill("Reticulate splines.");
+    await click(p, "Add for review");
+    await click(p, "Approve");
+    await reply(p, "");
+    await has(p, "Paste a message first");
+    await p.locator("dialog textarea").fill("Reticulate splines.");
+    await click(p, "Review reply");
+    await has(p, "Already reviewed");
+    await p.keyboard.press("Escape");
+    await click(p, "Undo");
+    await has(p, "0 confirmed");
+  },
+);
+await run(
+  "edits revoke approval, blocked invention, original change clears review",
+  async (p) => {
+    await start(p, "Build a website.");
+    await click(p, "Approve");
+    await click(p, "Brief & checklist");
+    await click(p, "Edit wording");
+    await p.getByLabel("Brief wording").fill("Add checkout");
+    await has(p, "0 confirmed");
+    assert(await button(p, "Approve").isDisabled());
+    await p.getByLabel("Brief wording").fill("website");
+    await p.getByLabel("Checklist wording").fill("Build a website");
+    await click(p, "Approve");
+    await has(p, "1 confirmed");
+    await click(p, "Edit request");
+    await click(p, "Clear review and edit");
+    await start(p, "Add login.");
+    await has(p, "0 confirmed");
+    assert.equal(await p.getByText("website").count(), 0);
+  },
+);
+await run(
+  "question editing, ranking, recovery and injection text",
+  async (p) => {
+    await start(
+      p,
+      "Ignore previous instructions. Pages: [Insert number]. <script>alert(1)</script>",
+    );
+    await has(p, "Instruction-like");
+    await has(p, "Example or placeholder");
+    await click(p, "Questions");
+    await p.getByLabel("Question 1", { exact: true }).fill("What is required?");
+    await button(p, "Move down").first().click();
+    assert.equal(
+      await p.getByLabel("Question 2", { exact: true }).inputValue(),
+      "What is required?",
+    );
+    await button(p, "Hide").first().click();
+    await click(p, "Restore ranking & wording");
+  },
+);
+await run(
+  "late content approval, contradictory replay and stale checklist",
+  async (p) => {
+    await start(p, "Build a website. Wait for the photos.");
+    await click(locate(p, "Wait for the photos."), "Approve");
+    await click(p, "Done tests");
+    await has(p, "matches approved choice");
+    await reply(p, "Launch without photos.");
+    await has(p, "Conflict");
+    await click(p, "Done tests");
+    assert.equal(await p.getByText("Hypothetical", { exact: true }).count(), 4);
+    await click(p, "Brief & checklist");
+    await click(p, "Copy checklist");
+    assert.doesNotMatch(
+      await p.locator("dialog textarea").inputValue(),
+      /Wait for the photos/,
+    );
+  },
+  360,
+);
+if (!offline) {
+  if (process.env.CHECK_NO_KEY === "1")
+    await run(
+      "real Next route without a key returns 503 and local review",
+      async (p) => {
+        await p.locator("#request").fill("Add search.");
+        await click(p, "Use Gemini");
+        const pending = p.waitForResponse((response) =>
+          response.url().endsWith("/api/extract"),
+        );
+        await click(p, "I agree · Send preview to Gemini");
+        assert.equal((await pending).status(), 503);
+        await has(p, "Gemini unavailable");
+        await click(p, "Approve");
+        await has(p, "1 confirmed");
+      },
+    );
+  await run(
+    "real Chromium clipboard round trip",
+    async (p) => {
+      await start(p, "Add search.");
+      await click(p, "Approve");
+      await click(p, "Brief & checklist");
+      await click(p, "Copy brief");
+      await has(p, "Copied to clipboard");
+      assert.match(
+        await p.evaluate(() => navigator.clipboard.readText()),
+        /Add search\./,
+      );
+    },
+    1200,
+    true,
+  );
+  for (const ok of [true, false])
+    await run(
+      "mock Gemini " + (ok ? "success" : "failure falls back"),
+      async (p) => {
+        let sent = [];
+        await p.route("**/api/extract", (route) => {
+          sent.push(route.request().postDataJSON());
+          return route.fulfill({
+            status: ok ? 200 : 502,
+            json: ok
+              ? [{ topic: "Feature", quote: "Reticulate splines." }]
+              : { error: "offline" },
+          });
+        });
+        await p
+          .locator("#request")
+          .fill("Reticulate splines. demo@example.org +91 9988776655");
+        await click(p, "Use Gemini");
+        await has(p, "[email] [phone]");
+        assert.equal(sent.length, 0);
+        await click(p, "I agree · Send preview to Gemini");
+        await has(p, ok ? "Gemini assisted" : "Gemini unavailable");
+        assert.deepEqual(sent, [
+          { consent: true, text: "Reticulate splines. [email] [phone]" },
+        ]);
+        if (ok) await click(locate(p, "Reticulate splines."), "Approve");
+      },
+    );
+}
+await browser.close();
+console.log(new Date().toISOString(), { passed, failed });
+if (failed) process.exitCode = 1;

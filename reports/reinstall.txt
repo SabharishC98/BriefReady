@@ -1,0 +1,79 @@
+Thu Dec 31 04:47:29 UTC 2026
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+added 96 packages in 6s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /workspace/scratch/cc9f4a1cf0e3/check2/BriefReady
+
+
+ Test Files  2 passed (2)
+      Tests  51 passed (51)
+   Start at  04:47:37
+   Duration  273ms (transform 65ms, setup 0ms, import 185ms, tests 31ms, environment 0ms)
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 offline
+> node standalone.mjs
+
+Rebuilt HTML matches
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 build
+> next build --webpack
+
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config.mjs took 9ms
+- Experiments (use with caution):
+  · cpus: 2
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.8s
+  Running TypeScript ...
+  Finished TypeScript in 1827ms ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/4) ...
+  Generating static pages using 2 workers (1/4) 
+  Generating static pages using 2 workers (2/4) 
+  Generating static pages using 2 workers (3/4) 
+✓ Generating static pages using 2 workers (4/4) in 259ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /api/extract
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 browser
+> node tests/browser.mjs --offline
+
+2026-12-31T04:47:47.960Z Standalone 158.0.8127.0
+PASS desktop fresh sample x2 + custom x2
+PASS 375px fresh sample x2 + custom x2
+PASS errors, keyboard, unknown excerpt, duplicate reply, undo
+PASS edits revoke approval, blocked invention, original change clears review
+PASS question editing, ranking, recovery and injection text
+PASS late content approval, contradictory replay and stale checklist
+2026-12-31T04:47:56.240Z { passed: 6, failed: 0 }
+Thu Dec 31 04:47:56 UTC 2026

@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> briefready@1.0.0 browser
+> node tests/browser.mjs
+
+2026-12-31T04:46:42.127Z Loopback production 158.0.8127.0
+PASS desktop fresh sample x2 + custom x2
+PASS 375px fresh sample x2 + custom x2
+PASS errors, keyboard, unknown excerpt, duplicate reply, undo
+PASS edits revoke approval, blocked invention, original change clears review
+PASS question editing, ranking, recovery and injection text
+PASS late content approval, contradictory replay and stale checklist
+PASS real Next route without a key returns 503 and local review
+PASS real Chromium clipboard round trip
+PASS mock Gemini success
+PASS mock Gemini failure falls back
+2026-12-31T04:46:53.825Z { passed: 10, failed: 0 }
