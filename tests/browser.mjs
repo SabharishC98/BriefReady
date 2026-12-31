@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 });
 console.log(
   new Date().toISOString(),
-  offline ? "Standalone" : "Loopback production",
+  offline ? "Standalone" : url,
   browser.version(),
 );
 let passed = 0,
@@ -293,14 +293,16 @@ if (!offline) {
     await run(
       "real Next route without a key returns 503 and local review",
       async (p) => {
-        await p.locator("#request").fill("Add search.");
-        await click(p, "Use Gemini");
-        const pending = p.waitForResponse((response) =>
-          response.url().endsWith("/api/extract"),
+        await has(p, "Gemini is off");
+        assert.equal(await button(p, "Use Gemini").count(), 0);
+        const response = await p.request.post(
+          new URL("/api/extract", url).href,
+          {
+            data: { text: "Add search.", consent: true },
+          },
         );
-        await click(p, "I agree · Send preview to Gemini");
-        assert.equal((await pending).status(), 503);
-        await has(p, "Gemini unavailable");
+        assert.equal(response.status(), 503);
+        await start(p, "Add search.");
         await click(p, "Approve");
         await has(p, "1 confirmed");
       },
@@ -321,34 +323,35 @@ if (!offline) {
     1200,
     true,
   );
-  for (const ok of [true, false])
-    await run(
-      "mock Gemini " + (ok ? "success" : "failure falls back"),
-      async (p) => {
-        let sent = [];
-        await p.route("**/api/extract", (route) => {
-          sent.push(route.request().postDataJSON());
-          return route.fulfill({
-            status: ok ? 200 : 502,
-            json: ok
-              ? [{ topic: "Feature", quote: "Reticulate splines." }]
-              : { error: "offline" },
+  if (process.env.CHECK_NO_KEY !== "1")
+    for (const ok of [true, false])
+      await run(
+        "mock Gemini " + (ok ? "success" : "failure falls back"),
+        async (p) => {
+          let sent = [];
+          await p.route("**/api/extract", (route) => {
+            sent.push(route.request().postDataJSON());
+            return route.fulfill({
+              status: ok ? 200 : 502,
+              json: ok
+                ? [{ topic: "Feature", quote: "Reticulate splines." }]
+                : { error: "offline" },
+            });
           });
-        });
-        await p
-          .locator("#request")
-          .fill("Reticulate splines. demo@example.org +91 9988776655");
-        await click(p, "Use Gemini");
-        await has(p, "[email] [phone]");
-        assert.equal(sent.length, 0);
-        await click(p, "I agree · Send preview to Gemini");
-        await has(p, ok ? "Gemini assisted" : "Gemini unavailable");
-        assert.deepEqual(sent, [
-          { consent: true, text: "Reticulate splines. [email] [phone]" },
-        ]);
-        if (ok) await click(locate(p, "Reticulate splines."), "Approve");
-      },
-    );
+          await p
+            .locator("#request")
+            .fill("Reticulate splines. demo@example.org +91 9988776655");
+          await click(p, "Use Gemini");
+          await has(p, "[email] [phone]");
+          assert.equal(sent.length, 0);
+          await click(p, "I agree · Send preview to Gemini");
+          await has(p, ok ? "Gemini assisted" : "Gemini unavailable");
+          assert.deepEqual(sent, [
+            { consent: true, text: "Reticulate splines. [email] [phone]" },
+          ]);
+          if (ok) await click(locate(p, "Reticulate splines."), "Approve");
+        },
+      );
 }
 await run(
   "reply stays visible after filtering and shows its impact",

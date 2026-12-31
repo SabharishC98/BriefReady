@@ -147,6 +147,39 @@ for (const [width, touch, sample] of [
     touch,
   );
 }
+await run(
+  "conditional deposit does not block booking",
+  async (p) => {
+    await start(
+      p,
+      "Build a booking site for our pottery studio. Include online booking but no deposits unless the workshop costs over £100. We can spend £2,400 including VAT. Launch by 14 May only if photos arrive by 1 May.",
+    );
+    await approveAll(p);
+    await copies(
+      p,
+      [
+        "booking site",
+        "Include online booking",
+        "£2,400",
+        "Deposit rule",
+        "Deadline",
+      ],
+      ["£100", "14 May", "Handover", "Style", "conflict"],
+    );
+  },
+  375,
+  true,
+);
+await run("disputed scope stays out of both copies", async (p) => {
+  await start(p, "Add search. Add registration. Budget £800.");
+  await approveAll(p);
+  await reply(p, "Remove registration.");
+  await copies(
+    p,
+    ["search", "£800", "Reply 1"],
+    ["registration", "Style", "Handover"],
+  );
+});
 await run("multiword removal + budget", async (p) => {
   await start(
     p,
@@ -202,7 +235,7 @@ await run("one launch dispute and independent handover", async (p) => {
   );
   await copies(p, ["Deliver files only."], ["12 April", "May"]);
 });
-if (!offline)
+if (!offline && process.env.CHECK_NO_KEY !== "1")
   await run("Gemini repeated quote", async (p) => {
     await p.route("**/api/extract", (route) =>
       route.fulfill({

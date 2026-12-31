@@ -113,7 +113,13 @@ function Dialog({
     </dialog>
   );
 }
-export default function Desk({ offline = false }: { offline?: boolean }) {
+export default function Desk({
+  offline = false,
+  geminiAvailable = false,
+}: {
+  offline?: boolean;
+  geminiAvailable?: boolean;
+}) {
   const [text, setText] = useState(""),
     [r, setR] = useState<Review>(blank),
     [tab, setTab] = useState(0),
@@ -840,7 +846,10 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                 </small>
               )}
               <div className="actions">
-                {!offline && (
+                {!offline && !geminiAvailable && (
+                  <small>Local review only · Gemini is off</small>
+                )}
+                {!offline && geminiAvailable && (
                   <button
                     onClick={() =>
                       validate(text) ? error(validate(text)) : open("gemini")
@@ -1375,7 +1384,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                     <h3>Open decisions</h3>
                     <p className="preserve">
                       {output(r).split("\nOPEN DECISIONS\n").at(1) ||
-                        "No detected open decisions. Verify with your client."}
+                        "No unresolved review items. Check Questions for missing details."}
                     </p>
                   </section>
                 </>
@@ -1565,7 +1574,7 @@ export default function Desk({ offline = false }: { offline?: boolean }) {
                 encrypted copy on this device. Replies stay local. Nothing is
                 sent to clients automatically.
               </p>
-              {!offline && (
+              {!offline && geminiAvailable && (
                 <p>
                   Optional Gemini analysis sends only the preview to the server
                   and Google. Email and phone masking can miss details. Remove

@@ -265,6 +265,12 @@ function isStandaloneBlog(s: string): boolean {
 }
 
 export function classify(s: string): Topic {
+  if (
+    /^(?:no|without|do not (?:take|require|collect))\s+(?:any )?(?:deposits?|fees?|surcharges?|payments?|refunds?)\b/i.test(
+      s,
+    )
+  )
+    return "Constraint";
   if (cost.test(s)) return "Budget";
   if (/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/.test(s)) return "Deadline";
   if (specialistHandover(s)) return "Handover";
@@ -569,6 +575,28 @@ export function spans(text: string): Span[] {
         quote = quote.slice(inline[0].length);
       }
       if (quote && !greetingLineRe.test(quote) && !headingLineRe.test(quote)) {
+        // Keep exceptions attached to their restriction. Split only a clear
+        // positive instruction, never a tentative or heading-qualified list.
+        const contrast =
+          /^(?:please )?(?:include|add|enable|allow)\s+[^,;]+?(?=\s+but\s+(?:no|without)\s+)/i.exec(
+            quote,
+          );
+        if (
+          contrast &&
+          !inline &&
+          !activeHeading &&
+          !riskFor(contrast[0]) &&
+          !negative.test(contrast[0]) &&
+          !ambiguousOr(contrast[0]) &&
+          !/\b(if|unless|only|pending|assuming|subject to)\b/i.test(contrast[0])
+        ) {
+          arr.push({ quote: contrast[0], start: absStart });
+          const offset =
+            contrast[0].length +
+            quote.slice(contrast[0].length).match(/^\s+but\s+/i)![0].length;
+          absStart += offset;
+          quote = quote.slice(offset);
+        }
         arr.push({
           quote,
           start: absStart,
@@ -1038,6 +1066,9 @@ function splitCompositeParts(
         .replace(/[,\s.!?]+$/, "");
       if (
         !q ||
+        /^for (our|my|the) (?:[a-z-]+ ){0,2}(studio|shop|company|business|agency|team)$/i.test(
+          q,
+        ) ||
         q
           .split(/\s+/)
           .every((w) =>
@@ -1886,12 +1917,32 @@ export function receipts(r: Review) {
 
 export function output(r: Review, check = false) {
   const ok = documentFacts(r);
-  const pending = [
-    ...new Set([
-      ...issues(r).map((i) => i.label),
-      ...r.facts.filter((f) => f.status === "Pending").map((f) => f.topic),
-    ]),
-  ];
+  // Keep speculative discovery questions in Questions. Never quote
+  // disputed or unapproved text in the client-facing exports.
+  const pending = new Set<string>();
+  for (const f of r.facts) {
+    if (f.status === "Dismissed") continue;
+    const rivals = conflicts(r, f);
+    if (rivals.length) {
+      for (const other of rivals) {
+        const first = f.source <= other.source ? f : other;
+        const source = Math.max(f.source, other.source);
+        const topic =
+          f.source === other.source
+            ? [f.topic, other.topic].sort()[0]
+            : first.topic;
+        pending.add(
+          topic + " conflict · " + (source ? "Reply " + source : "Request"),
+        );
+      }
+    } else if (f.status === "Pending" || f.status === "Unclear") {
+      const label =
+        /\bdeposits?\b/i.test(f.quote) && f.topic === "Constraint"
+          ? "Deposit rule"
+          : f.topic;
+      pending.add(label + (f.source ? " · Reply " + f.source : ""));
+    }
+  }
 
   if (check) {
     const tasks = ok.filter((f) => !excluded(f));
@@ -1923,8 +1974,11 @@ export function output(r: Review, check = false) {
             ),
           ]
         : []),
-      ...(pending.length
-        ? ["\nOPEN DECISIONS", ...pending.map((k) => k + " — To be confirmed")]
+      ...(pending.size
+        ? [
+            "\nOPEN DECISIONS",
+            ...[...pending].map((k) => k + " — To be confirmed"),
+          ]
         : []),
     ].join("\n");
   }
@@ -1967,10 +2021,10 @@ export function output(r: Review, check = false) {
     }
   }
   if (!any) body.push("Scope — To be confirmed");
-  if (pending.length) {
+  if (pending.size) {
     body.push(
       "\nOPEN DECISIONS",
-      ...pending.map((k) => k + " — To be confirmed"),
+      ...[...pending].map((k) => k + " — To be confirmed"),
     );
   }
   return body.join("\n");

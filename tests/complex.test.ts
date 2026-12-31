@@ -147,3 +147,40 @@ it("keeps conditional list items from becoming firm requirements", () => {
   const r = all("Required: chat and payments if the board agrees.");
   expect(accepted(r)).toHaveLength(0);
 });
+
+it.each(["booking", "registration"])(
+  "keeps %s independent of deposit thresholds",
+  (feature) => {
+    const r = all(
+      "Build a " +
+        feature +
+        " site for our pottery studio. Include online " +
+        feature +
+        " but no deposits unless the workshop costs over £100. We can spend £2,400 including VAT. Launch by 14 May only if photos arrive by 1 May.",
+    );
+    expect(accepted(r).map((f) => f.quote)).toContain(
+      "Include online " + feature,
+    );
+    expect(r.facts.find((f) => f.quote.includes("£100"))?.topic).toBe(
+      "Constraint",
+    );
+    for (const c of [true, false]) {
+      expect(output(r, c)).toContain("£2,400");
+      expect(output(r, c)).not.toMatch(/£100|14 May|Other —/);
+    }
+  },
+);
+it("omits speculative gaps but retains a single conflict reference", () => {
+  const r = all("Add search. Add registration. Budget £800.");
+  expect(output(r)).not.toContain("OPEN DECISIONS");
+  for (const c of [true, false]) {
+    const text = output(reply(r, "Remove registration."), c);
+    expect(text).toContain("Reply 1");
+    expect(text).not.toMatch(/Style|Handover|registration/i);
+  }
+});
+it("does not strip tentative language before a restriction", () => {
+  expect(
+    accepted(all("Maybe include booking but no deposits unless confirmed.")),
+  ).toHaveLength(0);
+});
