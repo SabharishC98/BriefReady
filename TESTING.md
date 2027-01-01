@@ -4,11 +4,19 @@
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 1eaa358](https://github.com/SabharishC98/BriefReady/commit/1eaa35802d97b2fec02359640921782045fb7e92)
 
-Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 194 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 220 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
 
 The AI endpoint shares a 12-request per minute allowance per public IP across both providers. A second in-memory safeguard limits sustained use to 60 valid requests per hour per IP per running server instance. People sharing Wi-Fi can share an allowance. If throttled, continue with local review immediately. Replies, exports and draft recovery use no AI quota.
+
+### Quantities, removals and commercial terms
+
+The previous release allowed an included course catalog to appear as an exclusion at the same time. It also accepted contradictory revision allowances. Fifteen of the first 19 new checks failed before the changes. The expanded suite includes 26 tests for these behaviours and related edge cases. Both exports use the same conflict filter, including when a previously confirmed review is loaded.
+
+Run `node tests/client-replies.mjs --terms` to exercise the eight new cases alone. Omitting the flag runs all 16. This replaces the system clipboard with synthetic data. The [export report](reports/scope-exports.json) includes the original request, reply and actual brief and checklist from each stage. The first eight cases cover two stages and the next eight cover three, including resolution. Counts are 32 + 48 = 80 clipboard reads per build.
+
+The local rules compare common English wording. They cannot settle every indirect reference, interpret every exception or audit a payment schedule for mathematical completeness. Check the original wording before sharing a quote. Separate complex obligations into distinct sentences where possible.
 
 ### Throttling checks
 

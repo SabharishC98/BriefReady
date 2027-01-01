@@ -43,5 +43,5 @@ Compared with BriefReady_Project_Brief_Review.pdf dated 29 December and BriefRea
 ## Roadmap with completion criteria
 
 - First run the matched pilot and publish consented aggregate counts. Use observed failures to choose the next improvement.
-- Add revision limits and booking cancellations only after tests cover an explicit agreement, exception, contradictory reply, correct copied output and preservation of an unrelated approval.
+- Extend the tested revision and cancellation cases to nested exceptions, partial refunds and allowances per deliverable. Check both copies and independent approvals for each new case.
 - Have bilingual reviewers independently label Tamil-English requests. Track missed exclusions and unsupported approvals separately, resolve disagreements and publish the sample size before expanding language claims.

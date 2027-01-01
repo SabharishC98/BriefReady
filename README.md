@@ -12,7 +12,7 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 1eaa358](https://github.com/SabharishC98/BriefReady/commit/1eaa35802d97b2fec02359640921782045fb7e92)
 
 **Start with Review request.** This runs locally without an account, API key or analysis request. In the Studio website example, approve “No online payments.” Both copied documents list the exclusion and omit the tentative blog.
 
@@ -22,14 +22,16 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 | Check | Verified result |
 |---|---|
-| Unit tests and TypeScript | 194/194 passed and type checking passed |
+| Unit tests and TypeScript | 220/220 passed and type checking passed |
 | Scripted proposal audit | 30/30 synthetic journeys passed |
 | Signed-out Chrome on Vercel | 16/16 workflows passed, including emulated mobile and clipboard checks. Provider success and failure scenarios in this suite used mocks. |
 | Recovery and console | Encrypted restore, lock, competing tabs, deletion and storage failures passed. No console errors at 360px and 1280px. |
 | Groq fallback | A simulated Gemini 429 in the local route triggered a real Groq request. Six quotes matched the masked synthetic input. |
 | Production firewall | Request 13 received HTTP 429. Local copies worked during the block. After expiry, live Gemini returned six matching quotes. |
 
-[Testing notes](TESTING.md) · [32 synthetic clipboard exports](reports/client-replies.json) · [Build log](BUILD_LOG.md)
+[Testing notes](TESTING.md) · [80 synthetic clipboard exports](reports/scope-exports.json) · [Build log](BUILD_LOG.md)
+
+**Try a changed agreement.** Approve “Edit six podcast episodes. Include two rounds of revisions. Budget £1,200.” Add “Make that eight episodes instead of six. Only one round of revisions is included.” Both copies keep the budget while the episode count and revision allowance reopen. Dismiss each old instruction and approve its replacement. The new figures appear in both copies.
 
 Mobile testing used emulation. Physical phones, screen readers and the five-freelancer pilot remain unverified. Automated results do not measure user outcomes.
 
@@ -107,6 +109,7 @@ Use CHROMIUM_PATH only to select an existing compatible Chromium executable. Omi
 | app/page.tsx, app/layout.tsx, app/style.css, app/icon.svg | Next.js App Router, React shell, Tailwind utilities, responsive styling, local fonts and SVG favicon |
 | app/Desk.tsx | Client state, source navigation, consent, editing, filters, occurrence picker and clipboard. The active state stays in this tab. |
 | app/draft.ts and app/useRecovery.ts | Optional passphrase-based browser storage, expiry, recovery validation and deletion. |
+| app/terms.ts | Identifies counts, durations, revision allowances, commercial conditions and indirect removals in exact source text |
 | app/engine.ts | Pure TypeScript parsing, heading/list context, offset mapping, conflict rules, approval, dependency-based ranking, export |
 | app/api/extract/route.ts | Optional POST endpoint. Zod request and structured candidate validation, server-side mask, Google Gemini REST call, exact/mapped quote filter, safe error responses |
 | standalone.mjs | esbuild and PostCSS bundle the same client component, CSS and fonts into one offline file |
@@ -143,7 +146,7 @@ English patterns can miss implicit conditions, list context, synonyms and combin
 Expected benefit is fewer unresolved handover decisions at quoting time. It has not been measured with real clients.
 
 1. Run a consent-based pilot with five freelancers. Compare missed decisions and sendable questions before and after review, and turn errors into anonymised regression cases.
-2. Extend the comparison library to revision limits and booking cancellations. Require positive and negative reply tests before enabling each rule.
+2. Extend revision and cancellation handling to nested exceptions, per-item allowances and partial refunds. Require source and export checks for each case.
 3. Test mixed Tamil and English requests with bilingual reviewers. Measure unsupported confirmations and missed exclusions before expanding language support.
 
 ## Contributions and disclosure

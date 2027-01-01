@@ -28,7 +28,7 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 1eaa358](https://github.com/SabharishC98/BriefReady/commit/1eaa35802d97b2fec02359640921782045fb7e92)
 
 **Start with Review request.** This runs locally without an account, API key or analysis request. In the Studio website example, approve “No online payments.” Both copied documents list the exclusion and omit the tentative blog.
 
@@ -38,14 +38,16 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 | Check | Verified result |
 |---|---|
-| Unit tests and TypeScript | 194/194 passed and type checking passed |
+| Unit tests and TypeScript | 220/220 passed and type checking passed |
 | Scripted proposal audit | 30/30 synthetic journeys passed |
 | Signed-out Chrome on Vercel | 16/16 workflows passed, including emulated mobile and clipboard checks. Provider success and failure scenarios in this suite used mocks. |
 | Recovery and console | Encrypted restore, lock, competing tabs, deletion and storage failures passed. No console errors at 360px and 1280px. |
 | Groq fallback | A simulated Gemini 429 in the local route triggered a real Groq request. Six quotes matched the masked synthetic input. |
 | Production firewall | Request 13 received HTTP 429. Local copies worked during the block. After expiry, live Gemini returned six matching quotes. |
 
-[Testing notes](TESTING.md) · [32 synthetic clipboard exports](reports/client-replies.json) · [Build log](BUILD_LOG.md)
+[Testing notes](TESTING.md) · [80 synthetic clipboard exports](reports/scope-exports.json) · [Build log](BUILD_LOG.md)
+
+**Try a changed agreement.** Approve “Edit six podcast episodes. Include two rounds of revisions. Budget £1,200.” Add “Make that eight episodes instead of six. Only one round of revisions is included.” Both copies keep the budget while the episode count and revision allowance reopen. Dismiss each old instruction and approve its replacement. The new figures appear in both copies.
 
 Mobile testing used emulation. Physical phones, screen readers and the five-freelancer pilot remain unverified. Automated results do not measure user outcomes.
 
