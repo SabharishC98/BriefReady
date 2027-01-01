@@ -184,3 +184,54 @@ it("does not strip tentative language before a restriction", () => {
     accepted(all("Maybe include booking but no deposits unless confirmed.")),
   ).toHaveLength(0);
 });
+
+it.each([
+  "Remove event registration and route maps.",
+  "Drop route maps and event registration.",
+  "Do not include event registration or route maps.",
+])("reopens every listed removal: %s", (text) => {
+  const r = reply(
+    all("Add event registration. Add route maps. Add parking permits."),
+    text,
+  );
+  for (const check of [false, true]) {
+    expect(output(r, check)).not.toMatch(/route maps|event registration/i);
+    expect(output(r, check)).toContain("parking permits");
+  }
+});
+it("preserves newsletter signup as one requirement", () => {
+  const r = all("Add newsletter signup. Add analytics.");
+  expect(accepted(r).map((f) => f.quote)).toContain("Add newsletter signup.");
+});
+it("keeps hosting separate from launch obligations", () => {
+  const r = reply(
+    all("Deliver files only. No hosting."),
+    "You must launch the site.",
+  );
+  expect(output(r)).toContain("No hosting.");
+  expect(output(r)).not.toContain("Deliver files only.");
+});
+it("does not turn a date confirmation into a second task", () => {
+  const r = reply(
+    all("Cover design due 3 June 2027."),
+    "Keep the cover design date.",
+  );
+  const v = r.facts.reduce((v, f) => approve(v, f.id), r);
+  expect(output(v, true)).not.toContain("Keep the cover");
+  expect(output(v, true)).toContain("3 June");
+});
+
+it("keeps full-text search under functionality", () => {
+  expect(output(all("Add full-text search."))).toContain(
+    "Pages and functionality\n• Add full-text search.",
+  );
+});
+it("distinguishes using existing hosting from providing it", () => {
+  const r = all("No hosting.");
+  expect(output(reply(r, "Launch on our existing hosting."))).toContain(
+    "No hosting.",
+  );
+  expect(output(reply(r, "You must host the site."))).not.toContain(
+    "No hosting.",
+  );
+});

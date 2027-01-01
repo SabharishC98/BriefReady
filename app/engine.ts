@@ -240,7 +240,7 @@ export function policy(s: string) {
       return "wait";
   }
   if (
-    /\b(we|i|our team|my team|client|we['’]ll|i['’]ll) (?:will |can |shall )?(?:handle |manage )?(?:publish|deploy|host|launch|take .*live)|files? only|(?:just |only )?(?:send|deliver) (?:the )?upload.ready files|upload.ready files (?:are |is )?(?:enough|fine|sufficient)|provide (?:the )?upload.ready files|no (?:hosting|deployment|launch)|(?:send|deliver|provide|hand over) (?:the )?(?:final |source |static )?(?:files|build)|(?:do not|don['’]t|never) (?:publish|deploy|launch|take .*live)/i.test(
+    /\b(we|i|our team|my team|client|we['’]ll|i['’]ll) (?:will |can |shall )?(?:handle |manage )?(?:publish|deploy|host|launch|take .*live)|files? only|(?:just |only )?(?:send|deliver) (?:the )?upload.ready files|upload.ready files (?:are |is )?(?:enough|fine|sufficient)|provide (?:the )?upload.ready files|no (?:deployment|launch)|(?:send|deliver|provide|hand over) (?:the )?(?:final |source |static )?(?:files|build)|(?:do not|don['’]t|never) (?:publish|deploy|launch|take .*live)/i.test(
       s,
     )
   )
@@ -286,6 +286,12 @@ export function classify(s: string): Topic {
   )
     return "Handover";
   if (page.test(s) && !/\blanding page\b/i.test(s)) return "Pages";
+  if (
+    /^(?:(?:please|add|include|keep|retain|enable)\s+)*(?:a |the )?full[ -]text search\b/i.test(
+      s,
+    )
+  )
+    return "Feature";
   if (contents.test(s) && !/^design a logo/i.test(s)) return "Content";
   if (
     /\b(?:owner|responsible|assigned to|handled by|(?:we|i|you|our team|client)(?:['’]ll| will| must) (?:supply|send|handle|provide|manage|review|approve|maintain|test|purchase|buy))\b/i.test(
@@ -1017,7 +1023,7 @@ function splitCompositeParts(
   }
   // Detect distinct features
   const featRe =
-    /\b(contact forms?|photo galler(?:y|ies)|galler(?:y|ies)|appointment bookings?|table reservations?|online bookings?|bookings?|reservations?|cake orders?|online order(?:ing)?|menu page|shopping cart|payments?|checkout|login|sign.?up|search|newsletter|cart|chat|analytics|registration|dark mode|wcag(?: aa)? accessibility|calendly embed|blog)\b/gi;
+    /\b(contact forms?|photo galler(?:y|ies)|galler(?:y|ies)|appointment bookings?|table reservations?|online bookings?|bookings?|reservations?|cake orders?|online order(?:ing)?|menu page|shopping cart|payments?|checkout|login|sign.?up|search|newsletter(?: sign[ -]?up)?|cart|chat|analytics|registration|dark mode|wcag(?: aa)? accessibility|calendly embed|blog)\b/gi;
   const featMatches = [...s.quote.matchAll(featRe)];
 
   // Only split if there are at least 2 distinct requirement dimensions
@@ -1273,6 +1279,22 @@ function replacementAxis(f: Fact) {
   return replacement ? identity(replacement, "Feature", "") : "";
 }
 
+// A single exclusion can revoke several independent approvals. Keep the
+// whole negative quote for review while comparing each named item.
+function removesListedItem(rule: Fact, item: Fact) {
+  if (!rule.negative || item.negative) return false;
+  const list = rule.quote.replace(
+    /^(?:please\s+)?(?:remove|drop|exclude|disable|no|without|do not include|don['’]t include)\s+/i,
+    "",
+  );
+  if (list === rule.quote) return false;
+  const parts = list.split(/,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+/i);
+  return (
+    parts.length > 1 &&
+    parts.some((part) => target(part) === target(item.quote))
+  );
+}
+
 export function clashes(a: Fact, b: Fact) {
   if (
     a.id === b.id ||
@@ -1288,6 +1310,23 @@ export function clashes(a: Fact, b: Fact) {
     b.risk.startsWith("Name the affected")
   )
     return false;
+  if (removesListedItem(a, b) || removesListedItem(b, a)) return true;
+  // Launching on the client's infrastructure does not imply hosting it.
+  if (
+    (a.axis === "hosting" &&
+      a.negative &&
+      !b.negative &&
+      /\b(?:provide hosting|include hosting|add hosting|must host|you host|you will host|hosting required)\b/i.test(
+        b.quote,
+      )) ||
+    (b.axis === "hosting" &&
+      b.negative &&
+      !a.negative &&
+      /\b(?:provide hosting|include hosting|add hosting|must host|you host|you will host|hosting required)\b/i.test(
+        a.quote,
+      ))
+  )
+    return true;
   const roleA = audience(a),
     roleB = audience(b);
   if (roleA && roleB && roleA !== roleB) return false;
@@ -1883,8 +1922,15 @@ export function documentFacts(r: Review) {
         (previous) =>
           previous.source < f.source &&
           !previous.negative &&
-          previous.axis === f.axis &&
-          (" " + target(previous.quote)).endsWith(" " + target(f.quote)),
+          ((previous.axis === f.axis &&
+            (" " + target(previous.quote)).endsWith(" " + target(f.quote))) ||
+            (previous.topic === "Deadline" &&
+              /\s+(date|deadline)$/.test(target(f.quote)) &&
+              previous.quote
+                .toLowerCase()
+                .startsWith(
+                  target(f.quote).replace(/\s+(date|deadline)$/, "") + " ",
+                ))),
       ),
   );
 }
