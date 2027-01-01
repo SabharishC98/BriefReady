@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { limitExtraction } from "./limits";
 import { topics, mask, maskWithMap } from "../../engine";
 
 const instruction =
@@ -124,15 +125,28 @@ export async function POST(req: Request) {
   try {
     const parsed = schema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return fail(400);
+    const key = process.env.GEMINI_API_KEY?.trim();
+    if (!key) return fail(503);
+    const retry = limitExtraction(req.headers);
+    if (retry) {
+      return Response.json(
+        { error: "AI request limit reached." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retry),
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+    }
     const { masked, resolveQuote } = maskWithMap(parsed.data.text);
     const text = mask(parsed.data.text);
-    const key = process.env.GEMINI_API_KEY?.trim();
     const backup = parsed.data.groqConsent && process.env.GROQ_API_KEY?.trim();
     const signal = AbortSignal.any([
       req.signal,
       AbortSignal.timeout(backup ? 14000 : 12000),
     ]);
-    if (!key) return fail(503);
     const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" +

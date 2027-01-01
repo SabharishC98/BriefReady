@@ -323,7 +323,35 @@ if (!offline) {
     1200,
     true,
   );
-  if (process.env.CHECK_NO_KEY !== "1")
+  if (process.env.CHECK_NO_KEY !== "1") {
+    await run(
+      "rate limit keeps local review usable",
+      async (p) => {
+        let attempts = 0;
+        await p.route("**/api/extract", (route) => {
+          attempts++;
+          return route.fulfill({
+            status: 429,
+            headers: { "retry-after": "50" },
+            body: "Too many requests",
+          });
+        });
+        await p.locator("#request").fill("Add search.");
+        await click(p, "Use Gemini");
+        await click(p, "I agree · Send preview to Gemini");
+        await has(p, "Try AI again in 1 minute.");
+        await click(p, "Approve");
+        await click(p, "Brief & checklist");
+        await click(p, "Copy checklist");
+        assert.match(
+          await p.evaluate(() => navigator.clipboard.readText()),
+          /Add search/,
+        );
+        assert.equal(attempts, 1);
+      },
+      360,
+      true,
+    );
     for (const ok of [true, false])
       await run(
         "mock Gemini " + (ok ? "success" : "failure falls back"),
@@ -352,6 +380,7 @@ if (!offline) {
           if (ok) await click(locate(p, "Reticulate splines."), "Approve");
         },
       );
+  }
 }
 await run(
   "reply stays visible after filtering and shows its impact",

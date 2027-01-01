@@ -328,6 +328,17 @@ export default function Desk({
         }),
         signal: AbortSignal.timeout(16000),
       });
+      if (res.status === 429) {
+        const seconds = Number(res.headers.get("Retry-After"));
+        const retry =
+          seconds > 0 && Number.isFinite(seconds)
+            ? "Try AI again in " +
+              Math.ceil(seconds / 60) +
+              (seconds <= 60 ? " minute." : " minutes.")
+            : "Try AI again later.";
+        start([], "AI request limit reached. Local review is ready. " + retry);
+        return;
+      }
       if (!res.ok) throw Error();
       const hints = await res.json();
       if (!Array.isArray(hints)) throw Error();

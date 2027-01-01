@@ -1,6 +1,13 @@
-import { it, expect, vi, afterEach } from "vitest";
+import { it, expect, vi, afterEach, beforeEach } from "vitest";
 import { POST } from "../app/api/extract/route";
+// Each provider test starts outside the previous test's quota window.
+let clock = Date.now();
+beforeEach(() => {
+  clock += 3600001;
+  vi.spyOn(Date, "now").mockReturnValue(clock);
+});
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
