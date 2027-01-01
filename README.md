@@ -14,33 +14,24 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 [Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
 
-Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 194 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+**Start with Review request.** This runs locally without an account, API key or analysis request. In the Studio website example, approve “No online payments.” Both copied documents list the exclusion and omit the tentative blog.
 
-The AI endpoint shares a 12-request per minute allowance per public IP across both providers. A second in-memory safeguard limits sustained use to 60 valid requests per hour per IP per running server instance. People sharing Wi-Fi can share an allowance. If throttled, continue with local review immediately. Replies, exports and draft recovery use no AI quota.
+**Optional AI.** Use Gemini opens a masked preview. Gemini alone never sends it to Groq. The separate backup option allows one Groq attempt if Gemini reports a quota or credit error (HTTP 429 or 402). Both providers must return source-matched quotes. Review sensitive text before sharing. Replies stay local.
 
-### Earlier clipboard checks · 1 January 2027
+**Limits.** Vercel allows 12 extraction requests per public IP per minute. Each running server instance also limits valid requests to 60 per IP per hour. Visitors on the same Wi-Fi may share that allowance. A BriefReady limit opens local review immediately without calling either provider. Draft recovery, replies and exports remain available.
 
-All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic requests and replies produced [32 clipboard exports](reports/client-replies.json) on the public site. All matched the portable build. Four additional conflict resolutions passed in both copies. The review now handles coordinated removals, retained deadlines, newsletter signup, full-text search and the distinction between launching and hosting.
+| Check | Verified result |
+|---|---|
+| Unit tests and TypeScript | 194/194 passed and type checking passed |
+| Scripted proposal audit | 30/30 synthetic journeys passed |
+| Signed-out Chrome on Vercel | 16/16 workflows passed, including emulated mobile and clipboard checks. Provider success and failure scenarios in this suite used mocks. |
+| Recovery and console | Encrypted restore, lock, competing tabs, deletion and storage failures passed. No console errors at 360px and 1280px. |
+| Groq fallback | A simulated Gemini 429 in the local route triggered a real Groq request. Six quotes matched the masked synthetic input. |
+| Production firewall | Request 13 received HTTP 429. Local copies worked during the block. After expiry, live Gemini returned six matching quotes. |
 
-### Earlier release · 31 December 2026
+[Testing notes](TESTING.md) · [32 synthetic clipboard exports](reports/client-replies.json) · [Build log](BUILD_LOG.md)
 
-The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
-
-Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. At the time, the public site had no Gemini key. The entry screen explained local-only mode and hid the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
-
-### Separate local and offline results
-
-| Check | Passed |
-|---|---:|
-| TypeScript, offline generation and production build | All three |
-| Vitest | 177/177 |
-| Scripted proposal audit | 30/30 |
-| Existing Chrome browser suite, production and standalone | 15/15 and 12/12 |
-| Stress suite on Chrome, Edge and Firefox, production and standalone | 12/12 and 11/11 per browser |
-
-The 96 local browser cases include 51 on loopback and 45 offline with repeated scenarios. Mobile tests used emulation. Configured Gemini paths used mocks in this pass. Earlier live API evidence is recorded separately in [TESTING.md](TESTING.md).
-
-For the pottery studio request, both exports retain online booking and the £2,400 project budget. The conditional £100 deposit threshold and launch date stay out of confirmed scope. The Questions tab still suggests missing details. The exported open decisions cover only unresolved review items.
+Mobile testing used emulation. Physical phones, screen readers and the five-freelancer pilot remain unverified. Automated results do not measure user outcomes.
 
 Composite extraction checks the gaps between matches and keeps unfamiliar list items available for review. For example, a contact form, donor directory and wheelchair access map can be reviewed independently. After “Remove login.”, dismiss the superseded login decision and approve the removal. Search stays confirmed. Exclusions are listed separately in the checklist.
 
@@ -159,4 +150,4 @@ Expected benefit is fewer unresolved handover decisions at quoting time. It has 
 
 Sabharish C is Delulu’s sole participant and leader, responsible for the proposal, design decisions, review, testing and submission. He supplied the scope, rules and acceptance criteria. ChatGPT and Claude assisted Round 1 planning. OpenAI Codex generated the implementation, synthetic labels, tests, documentation and PDF and ran cloud checks during the final window. These automated checks are not participant-run tests or interviews. Antigravity assisted with subsequent improvements. Codex implemented the latest regression fixes and ran the automated checks. TESTING.md distinguishes historical Gemini evidence from the latest live, mocked and no-key checks.
 
-No prior product code, copied competition submissions or starter project template were used. Next.js generated type declarations. npm generated the lockfile. React, Next.js, Tailwind, Zod, Lucide, DM Sans, Newsreader, tooling and transitive licences are documented in THIRD_PARTY.md and notices/. The report combines an original ReportLab page with browser-rendered pages assembled using pdf-lib. Temporary @sparticuz/chromium supplied a cloud test browser and is not shipped. See TESTING.md, BUILD_LOG.md and SUBMISSION.md.
+No prior product code, copied competition submissions or starter project template were used. Next.js generated type declarations. npm generated the lockfile. React, Next.js, Tailwind, Zod, Lucide, DM Sans, Newsreader, tooling and transitive licences are documented in THIRD_PARTY.md and notices/. The report was rendered in Chrome and finalized with pdf-lib. Temporary @sparticuz/chromium supplied a cloud test browser and is not shipped. See TESTING.md, BUILD_LOG.md and SUBMISSION.md.

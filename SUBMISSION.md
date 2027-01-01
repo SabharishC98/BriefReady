@@ -6,14 +6,14 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 | # | Requirement | Evidence or blocker |
 |---|---|---|
-| 1 | Working project link | [Open BriefReady](https://briefready-wheat-three.vercel.app) · Verified signed out on 31 December 2026. |
+| 1 | Working project link | [Open BriefReady](https://briefready-wheat-three.vercel.app) · Verified signed out on 1 January 2027. |
 | 2 | Source repository | [Public repository](https://github.com/SabharishC98/BriefReady) checked anonymously. The deployed code is on main. |
 | 3 | Final product PDF | [BriefReady_Final.pdf](BriefReady_Final.pdf) · Four pages. Attach this file manually. |
-| 4 | Complete feature list | README.md · Feature list and implementation |
-| 5 | Architecture and implementation | README.md · Architecture and Data, Gemini and deployment |
-| 6 | Changes from the proposal | JUDGING_AUDIT.md · Proposal comparison and remaining gaps |
-| 7 | Testing | TESTING.md and reports/. Add real participant observations separately if collected before freeze. |
-| 8 | Roadmap | JUDGING_AUDIT.md · Roadmap with completion criteria |
+| 4 | Complete feature list | [Feature list and implementation](README.md#feature-list-and-implementation) |
+| 5 | Architecture and implementation | [Architecture](README.md#architecture) · [AI quota controls](README.md#ai-quota-controls) · [Data and deployment](README.md#data-gemini-and-deployment) |
+| 6 | Changes from the proposal | [Proposal comparison and remaining gaps](JUDGING_AUDIT.md#what-changed-against-the-actual-proposal) |
+| 7 | Testing | [Test evidence](TESTING.md) and [reports](reports/). Add real participant observations separately if collected before freeze. |
+| 8 | Roadmap | [Roadmap with completion criteria](JUDGING_AUDIT.md#roadmap-with-completion-criteria) |
 
 ## Leader checks
 
@@ -30,31 +30,24 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 [Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
 
-Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 194 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+**Start with Review request.** This runs locally without an account, API key or analysis request. In the Studio website example, approve “No online payments.” Both copied documents list the exclusion and omit the tentative blog.
 
-The AI endpoint shares a 12-request per minute allowance per public IP across both providers. A second in-memory safeguard limits sustained use to 60 valid requests per hour per IP per running server instance. People sharing Wi-Fi can share an allowance. If throttled, continue with local review immediately. Replies, exports and draft recovery use no AI quota.
+**Optional AI.** Use Gemini opens a masked preview. Gemini alone never sends it to Groq. The separate backup option allows one Groq attempt if Gemini reports a quota or credit error (HTTP 429 or 402). Both providers must return source-matched quotes. Review sensitive text before sharing. Replies stay local.
 
-### Earlier clipboard checks · 1 January 2027
+**Limits.** Vercel allows 12 extraction requests per public IP per minute. Each running server instance also limits valid requests to 60 per IP per hour. Visitors on the same Wi-Fi may share that allowance. A BriefReady limit opens local review immediately without calling either provider. Draft recovery, replies and exports remain available.
 
-All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic requests and replies produced [32 clipboard exports](reports/client-replies.json) on the public site. All matched the portable build. Four additional conflict resolutions passed in both copies. The review now handles coordinated removals, retained deadlines, newsletter signup, full-text search and the distinction between launching and hosting.
+| Check | Verified result |
+|---|---|
+| Unit tests and TypeScript | 194/194 passed and type checking passed |
+| Scripted proposal audit | 30/30 synthetic journeys passed |
+| Signed-out Chrome on Vercel | 16/16 workflows passed, including emulated mobile and clipboard checks. Provider success and failure scenarios in this suite used mocks. |
+| Recovery and console | Encrypted restore, lock, competing tabs, deletion and storage failures passed. No console errors at 360px and 1280px. |
+| Groq fallback | A simulated Gemini 429 in the local route triggered a real Groq request. Six quotes matched the masked synthetic input. |
+| Production firewall | Request 13 received HTTP 429. Local copies worked during the block. After expiry, live Gemini returned six matching quotes. |
 
-### Earlier release · 31 December 2026
+[Testing notes](TESTING.md) · [32 synthetic clipboard exports](reports/client-replies.json) · [Build log](BUILD_LOG.md)
 
-The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
-
-Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. At the time, the public site had no Gemini key. The entry screen explained local-only mode and hid the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
-
-### Separate local and offline results
-
-| Check | Passed |
-|---|---:|
-| TypeScript, offline generation and production build | All three |
-| Vitest | 177/177 |
-| Scripted proposal audit | 30/30 |
-| Existing Chrome browser suite, production and standalone | 15/15 and 12/12 |
-| Stress suite on Chrome, Edge and Firefox, production and standalone | 12/12 and 11/11 per browser |
-
-The 96 local browser cases include 51 on loopback and 45 offline with repeated scenarios. Mobile tests used emulation. Configured Gemini paths used mocks in this pass. Earlier live API evidence is recorded separately in [TESTING.md](TESTING.md).
+Mobile testing used emulation. Physical phones, screen readers and the five-freelancer pilot remain unverified. Automated results do not measure user outcomes.
 
 For the pottery studio request, both exports retain online booking and the £2,400 project budget. The conditional £100 deposit threshold and launch date stay out of confirmed scope. The Questions tab still suggests missing details. The exported open decisions cover only unresolved review items.
 
