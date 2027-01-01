@@ -40,12 +40,18 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 |---|---|
 | Unit tests and TypeScript | 220/220 passed and type checking passed |
 | Scripted proposal audit | 30/30 synthetic journeys passed |
+| Public and portable clipboard comparison | All 80 live Chrome copies matched the archived portable exports across 16 client exchanges. Eight included a final check after resolving changes. |
+| Firefox release checks | 12/12 stress cases passed and encrypted recovery worked. |
 | Signed-out Chrome on Vercel | 16/16 workflows passed, including emulated mobile and clipboard checks. Provider success and failure scenarios in this suite used mocks. |
 | Recovery and console | Encrypted restore, lock, competing tabs, deletion and storage failures passed. No console errors at 360px and 1280px. |
 | Groq fallback | A simulated Gemini 429 in the local route triggered a real Groq request. Six quotes matched the masked synthetic input. |
 | Production firewall | Request 13 received HTTP 429. Local copies worked during the block. After expiry, live Gemini returned six matching quotes. |
 
 [Testing notes](TESTING.md) · [80 synthetic clipboard exports](reports/scope-exports.json) · [Build log](BUILD_LOG.md)
+
+**Check exclusions.** Approve “Add a course catalog. Add search.” Then add “We no longer need the course catalog.” Search stays approved. Dismiss the original catalog request and approve the exclusion before copying.
+
+**Before sharing.** Four additional live scenarios produced 18 clipboard copies outside the archived set. Removing a donor directory preserved search. Changing an animation reopened its duration and revision count. Two cases need manual checks. Both copies kept six lesson plans approved when the client requested ten. Approving a new 50% deposit alongside 70% on delivery produced a 120% schedule without warning. Compare quantities with the latest reply and reconcile payment totals with the client.
 
 **Try a changed agreement.** Approve “Edit six podcast episodes. Include two rounds of revisions. Budget £1,200.” Add “Make that eight episodes instead of six. Only one round of revisions is included.” Both copies keep the budget while the episode count and revision allowance reopen. Dismiss each old instruction and approve its replacement. The new figures appear in both copies.
 
