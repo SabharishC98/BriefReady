@@ -116,9 +116,11 @@ function Dialog({
 export default function Desk({
   offline = false,
   geminiAvailable = false,
+  groqAvailable = false,
 }: {
   offline?: boolean;
   geminiAvailable?: boolean;
+  groqAvailable?: boolean;
 }) {
   const [text, setText] = useState(""),
     [r, setR] = useState<Review>(blank),
@@ -313,23 +315,34 @@ export default function Desk({
     setModal("");
     go(0);
   }
-  async function gemini() {
+  async function gemini(backup = false) {
     wait(true);
     try {
       const res = await fetch("/api/extract", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: mask(text), consent: true }),
+        body: JSON.stringify({
+          text: mask(text),
+          consent: true,
+          ...(backup ? { groqConsent: true } : {}),
+        }),
         signal: AbortSignal.timeout(16000),
       });
       if (!res.ok) throw Error();
       const hints = await res.json();
       if (!Array.isArray(hints)) throw Error();
-      start(hints, "Gemini assisted with classification. Verify each quote.");
+      start(
+        hints,
+        res.headers.get("X-BriefReady-Provider") === "Groq"
+          ? "Gemini quota reached. Groq assisted with classification. Verify each quote."
+          : "Gemini assisted with classification. Verify each quote.",
+      );
     } catch {
       start(
         [],
-        "Gemini unavailable. Local review is ready and all editing tools still work.",
+        backup
+          ? "AI assistance unavailable. Local review is ready."
+          : "Gemini unavailable. Local review is ready and all editing tools still work.",
       );
     } finally {
       wait(false);
@@ -408,7 +421,7 @@ export default function Desk({
       (a) =>
         a.id === f.id ||
         (a.source === source &&
-          (a.risk.startsWith("Gemini flagged") ||
+          (/^(Gemini|AI) flagged/.test(a.risk) ||
             a.risk.startsWith("Conflicting interpretation")) &&
           a.start < startIdx + manual.length &&
           startIdx < a.start + a.quote.length),
@@ -1577,8 +1590,11 @@ export default function Desk({
               {!offline && geminiAvailable && (
                 <p>
                   Optional Gemini analysis sends only the preview to the server
-                  and Google. Email and phone masking can miss details. Remove
-                  sensitive information first.{" "}
+                  and Google.{" "}
+                  {groqAvailable &&
+                    "Groq receives the same preview only if you allow backup and Gemini reaches a quota or credit limit. "}
+                  Email and phone masking can miss details. Remove sensitive
+                  information first.{" "}
                   <a
                     href="https://ai.google.dev/gemini-api/terms"
                     target="_blank"
@@ -1593,9 +1609,25 @@ export default function Desk({
           {modal === "gemini" && (
             <>
               <p className="notice preserve">{mask(text)}</p>
-              <button className="primary" disabled={busy} onClick={gemini}>
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => gemini()}
+              >
                 {busy ? "Analysing…" : "I agree · Send preview to Gemini"}
               </button>
+              {groqAvailable && (
+                <>
+                  <p>
+                    Optional backup. If Gemini reports a quota or credit limit,
+                    the server will send the same masked preview to Groq once.
+                    If that fails, review continues locally.
+                  </p>
+                  <button disabled={busy} onClick={() => gemini(true)}>
+                    I agree · Use Gemini with Groq backup
+                  </button>
+                </>
+              )}
             </>
           )}
           {modal === "reply" && (

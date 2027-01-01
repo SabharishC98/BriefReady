@@ -26,26 +26,24 @@ it("fails closed without credentials", async () => {
 it("mock success masks both contacts and rejects fabricated quotes", async () => {
   const match = { topic: "Feature", quote: "Include search." };
   vi.stubEnv("GEMINI_API_KEY", "synthetic");
-  const mock = vi
-    .fn()
-    .mockResolvedValue(
-      Response.json({
-        candidates: [
-          {
-            content: {
-              parts: [
-                {
-                  text: JSON.stringify([
-                    match,
-                    { ...match, quote: "Add payments." },
-                  ]),
-                },
-              ],
-            },
+  const mock = vi.fn().mockResolvedValue(
+    Response.json({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify([
+                  match,
+                  { ...match, quote: "Add payments." },
+                ]),
+              },
+            ],
           },
-        ],
-      }),
-    );
+        },
+      ],
+    }),
+  );
   vi.stubGlobal("fetch", mock);
   expect(await (await POST(request())).json()).toEqual([
     expect.objectContaining(match),
@@ -68,3 +66,88 @@ it.each(["bad schema", "quota", "connection"])(
     expect((await POST(request())).status).toBe(502);
   },
 );
+
+it.each([429, 402, 403, 500, 200])(
+  "checks explicit Groq consent and Gemini status %i",
+  async (status) => {
+    vi.stubEnv("GEMINI_API_KEY", "primary-test");
+    vi.stubEnv("GROQ_API_KEY", "backup-test");
+    const primary = () =>
+      status === 200
+        ? Response.json({
+            candidates: [{ content: { parts: [{ text: "[]" }] } }],
+          })
+        : new Response(null, { status });
+    const mock = vi
+      .fn()
+      .mockImplementationOnce(primary)
+      .mockImplementationOnce(primary)
+      .mockResolvedValueOnce(
+        Response.json({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  items: [
+                    {
+                      category: "Feature",
+                      quote: "Include search.",
+                      context: "",
+                      relatedDeliverable: "",
+                      claim: " ",
+                    },
+                    { category: "Feature", quote: "invented" },
+                  ],
+                }),
+              },
+            },
+          ],
+        }),
+      );
+    vi.stubGlobal("fetch", mock);
+    await POST(request());
+    expect(mock).toHaveBeenCalledTimes(1);
+    const req = request();
+    const res = await POST(
+      new Request(req.url, {
+        method: "POST",
+        headers: req.headers,
+        body: JSON.stringify({ ...(await req.json()), groqConsent: true }),
+      }),
+    );
+    if (status === 429 || status === 402) {
+      expect(mock).toHaveBeenCalledTimes(3);
+      expect(res.headers.get("X-BriefReady-Provider")).toBe("Groq");
+      expect(await res.json()).toEqual([
+        expect.objectContaining({ quote: "Include search." }),
+      ]);
+      const [url, opts] = mock.mock.calls[2];
+      expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+      expect(opts.headers.authorization).toBe("Bearer backup-test");
+      expect(opts.body).toContain("[email] [phone]");
+      expect(opts.body).not.toContain("demo@example");
+      expect(JSON.stringify(opts)).not.toContain("primary-test");
+    } else {
+      expect(mock).toHaveBeenCalledTimes(2);
+      expect(res.status).toBe(status === 200 ? 200 : 502);
+    }
+  },
+);
+it("stops after one failed backup", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "primary-test");
+  vi.stubEnv("GROQ_API_KEY", "backup-test");
+  const mock = vi
+    .fn()
+    .mockImplementation(() => new Response(null, { status: 429 }));
+  vi.stubGlobal("fetch", mock);
+  const req = request();
+  const res = await POST(
+    new Request(req.url, {
+      method: "POST",
+      headers: req.headers,
+      body: JSON.stringify({ ...(await req.json()), groqConsent: true }),
+    }),
+  );
+  expect(res.status).toBe(502);
+  expect(mock).toHaveBeenCalledTimes(2);
+});

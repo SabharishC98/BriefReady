@@ -1124,7 +1124,7 @@ export function extract(text: string, source = 0, hints: Suggestion[] = []) {
   const found: Fact[] = [];
   const { resolveQuote } = maskWithMap(text);
 
-  // Resolve Gemini hints to exact original offsets
+  // Resolve AI hints to exact original offsets
   const resolvedHints = hints
     .flatMap((h) => {
       const topic = h.category || h.topic;
@@ -1240,7 +1240,7 @@ export function extract(text: string, source = 0, hints: Suggestion[] = []) {
         f.certainty = h.certainty;
       if (h.certainty && h.certainty !== "explicit")
         f.risk =
-          "Gemini flagged " + h.certainty + " wording. Request clarification.";
+          "AI flagged " + h.certainty + " wording. Request clarification.";
       if (h.polarity && (h.polarity === "negative") !== f.negative)
         f.risk = "Conflicting interpretation of inclusion or exclusion.";
       if (f.risk) f.status = "Unclear";
