@@ -139,68 +139,166 @@ const rows = [
     "You must launch the site. Keep the contact form.",
   ],
 ];
+const revisions = [
+  [
+    "Podcast",
+    "Edit six podcast episodes. Include two rounds of revisions. Budget £1,200.",
+    "Make that eight episodes instead of six. Only one round of revisions is included.",
+    ["Edit six podcast episodes.", "Include two rounds of revisions."],
+    ["eight episodes", "one round of revisions"],
+    ["£1,200"],
+  ],
+  [
+    "Training",
+    "Build a training portal. Add a course catalog. Add search. Budget £6,000.",
+    "We no longer need the course catalog. Keep search.",
+    ["Add a course catalog."],
+    ["no longer need the course catalog"],
+    ["Add search", "£6,000"],
+  ],
+  [
+    "Ceramics studio",
+    "Deliver 12 social posts per month. Include 3 logo designs. Budget €1,900.",
+    "Reduce the monthly posts from 12 to 8. Only two logo designs.",
+    ["Deliver 12 social posts per month.", "Include 3 logo designs."],
+    ["posts from 12 to 8", "two logo designs"],
+    ["€1,900"],
+  ],
+  [
+    "Film trailer",
+    "Produce a 75-second trailer. Include three rounds of revisions. Budget $3,400.",
+    "The trailer should be one minute long. Allow two revisions.",
+    ["Produce a 75-second trailer.", "Include three rounds of revisions."],
+    ["one minute long", "two revisions"],
+    ["$3,400"],
+  ],
+  [
+    "Book illustrator",
+    "Create 9 illustrations. A 20% deposit is due at signing. 80% on delivery. Budget £4,500.",
+    "Change the deposit to 35% and the balance to 65%.",
+    ["A 20% deposit is due at signing.", "80% on delivery."],
+    ["deposit to 35%", "balance to 65%"],
+    ["9 illustrations", "£4,500"],
+  ],
+  [
+    "Surf school",
+    "Add lesson booking. Free cancellation up to 36 hours before check-in. Budget €2,150.",
+    "Cancellations require 48 hours notice. Add a contact form.",
+    ["Free cancellation up to 36 hours before check-in."],
+    ["48 hours notice"],
+    ["lesson booking", "€2,150"],
+  ],
+  [
+    "Garden club",
+    "Add a seed exchange. Add a planting calendar. Add search.",
+    "We've decided against the seed exchange but keep the planting calendar.",
+    ["Add a seed exchange."],
+    ["decided against the seed exchange"],
+    ["planting calendar", "Add search"],
+  ],
+  [
+    "Volunteers",
+    "Add a shift planner. Add a photo wall. Budget ₹45,000.",
+    "You can leave out the shift planner. Let's scrap the photo wall. Add a newsletter.",
+    ["Add a shift planner.", "Add a photo wall."],
+    ["leave out the shift planner", "scrap the photo wall"],
+    ["₹45,000"],
+  ],
+];
+for (const [name, text, answer, old, replacements, retained] of revisions) {
+  rows.push([name, text, answer]);
+  expected.push([[...old, ...retained], retained, [...old, ...replacements]]);
+}
 const results = [];
 for (const [i, [name, text, answer]] of rows.entries())
-  await run(
-    name,
-    async (p) => {
-      await start(p, text);
-      await approveAll(p);
-      const row = { name, text, answer };
-      results.push(row);
-      for (const phase of ["initial", "reply"]) {
-        if (phase === "reply") {
-          await click(p, "Evidence");
-          await reply(p, answer);
-          await approveAll(p);
-        }
-        row[phase] = {};
-        await click(p, "Brief & checklist");
-        for (const [key, title] of [
-          ["brief", "PROJECT BRIEF"],
-          ["checklist", "DELIVERABLES CHECKLIST"],
-        ]) {
-          await p.evaluate(() => navigator.clipboard.writeText("sentinel"));
-          await click(p, "Copy " + key);
-          await p.waitForFunction(
-            async (t) => (await navigator.clipboard.readText()).startsWith(t),
-            title,
-          );
-          const visible = await p.locator("label.tick").allInnerTexts();
-          row[phase][key] = (
-            await p.evaluate(() => navigator.clipboard.readText())
-          ).replaceAll("\r", "");
-          const copy = row[phase][key];
-          const items = copy
-            .split(/OPEN DECISIONS|ACCEPTANCE CHECKS/)[0]
-            .split("\n")
-            .filter((line) =>
-              key === "brief" ? line.startsWith("• ") : /^\[[ x]\] /.test(line),
-            )
-            .map((line) =>
-              line.replace(/^(?:• |\[[ x]\] )(?:Verify excluded: )?/, ""),
-            )
-            .sort();
-          assert.deepEqual(
-            items,
-            visible
-              .map((t) => t.trim().replace(/^Verify excluded: /, ""))
-              .sort(),
-          );
-          const [initial, retained, removed] = expected[i];
-          for (const term of phase === "initial" ? initial : retained)
-            assert(copy.includes(term), term + " missing in " + copy);
+  if (
+    !process.argv.includes("--terms") ||
+    revisions.some(([title]) => title === name)
+  )
+    await run(
+      name,
+      async (p) => {
+        await start(p, text);
+        await approveAll(p);
+        const row = { name, text, answer };
+        results.push(row);
+        const scenario = revisions.find(([title]) => name === title);
+        for (const phase of scenario
+          ? ["initial", "reply", "resolved"]
+          : ["initial", "reply"]) {
+          if (phase === "resolved") {
+            await click(p, "Evidence");
+            for (const old of scenario[3]) {
+              const card = p
+                .locator(".fact")
+                .filter({
+                  has: p.locator("button.quote").filter({ hasText: old }),
+                });
+              await click(card, "Dismiss");
+            }
+            await approveAll(p);
+          }
           if (phase === "reply") {
-            assert(copy.includes("conflict"), copy);
-            for (const term of removed)
-              assert(!copy.includes(term), term + " leaked in " + copy);
+            await click(p, "Evidence");
+            await reply(p, answer);
+            await approveAll(p);
+          }
+          row[phase] = {};
+          await click(p, "Brief & checklist");
+          for (const [key, title] of [
+            ["brief", "PROJECT BRIEF"],
+            ["checklist", "DELIVERABLES CHECKLIST"],
+          ]) {
+            await p.evaluate(() => navigator.clipboard.writeText("sentinel"));
+            await click(p, "Copy " + key);
+            await p.waitForFunction(
+              async (t) => (await navigator.clipboard.readText()).startsWith(t),
+              title,
+            );
+            const visible = await p.locator("label.tick").allInnerTexts();
+            row[phase][key] = (
+              await p.evaluate(() => navigator.clipboard.readText())
+            ).replaceAll("\r", "");
+            const copy = row[phase][key];
+            const items = copy
+              .split(/OPEN DECISIONS|ACCEPTANCE CHECKS/)[0]
+              .split("\n")
+              .filter((line) =>
+                key === "brief"
+                  ? line.startsWith("• ")
+                  : /^\[[ x]\] /.test(line),
+              )
+              .map((line) =>
+                line.replace(/^(?:• |\[[ x]\] )(?:Verify excluded: )?/, ""),
+              )
+              .sort();
+            assert.deepEqual(
+              items,
+              visible
+                .map((t) => t.trim().replace(/^Verify excluded: /, ""))
+                .sort(),
+            );
+            if (phase === "resolved") {
+              for (const term of [...scenario[4], ...scenario[5]])
+                assert(copy.includes(term), term + " missing in " + copy);
+              for (const old of scenario[3])
+                assert(!copy.includes(old), old + " remained in " + copy);
+              assert(!copy.includes("conflict"), copy);
+            }
+            const [initial, retained, removed] = expected[i];
+            for (const term of phase === "initial" ? initial : retained)
+              assert(copy.includes(term), term + " missing in " + copy);
+            if (phase === "reply") {
+              assert(copy.includes("conflict"), copy);
+              for (const term of removed)
+                assert(!copy.includes(term), term + " leaked in " + copy);
+            }
           }
         }
-      }
-    },
-    i % 2 ? 1280 : 360,
-    i % 2 === 0,
-  );
+      },
+      i % 2 ? 1280 : 360,
+      i % 2 === 0,
+    );
 
 await browser.close();
 if (process.env.COPY_REPORT) {

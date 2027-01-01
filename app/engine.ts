@@ -1,3 +1,4 @@
+import { terms, removalTarget, ambiguousRemoval } from "./terms.ts";
 // Pure review model. Offsets always refer to immutable, unmasked source strings.
 export const topics = [
   "Deliverable",
@@ -265,6 +266,9 @@ function isStandaloneBlog(s: string): boolean {
 }
 
 export function classify(s: string): Topic {
+  if (removalTarget(s)) return "Constraint";
+  const [term] = terms(s);
+  if (term) return term.kind;
   if (
     /^(?:no|without|do not (?:take|require|collect))\s+(?:any )?(?:deposits?|fees?|surcharges?|payments?|refunds?)\b/i.test(
       s,
@@ -325,6 +329,37 @@ function dateRisk(s: string) {
 }
 
 function riskFor(s: string) {
+  const measured = terms(s);
+  if (
+    measured.some((t, i) =>
+      measured.some(
+        (other, j) => i < j && t.key === other.key && t.value !== other.value,
+      ),
+    )
+  )
+    return "Confirm a single quantity or separate the deliverables.";
+  const removed = removalTarget(s);
+  if (
+    removed &&
+    /^(?:it|that|this|these|those|them|both|either|the former|the latter)(?: one| feature| part)?$/i.test(
+      removed,
+    )
+  )
+    return "Name the affected requirement explicitly.";
+  if (ambiguousRemoval(s))
+    return "Clarify the new decision before replacing this requirement.";
+  if (
+    /^(?:make (?:it|that)|change (?:it|that) to) (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[.!]?$/i.test(
+      s,
+    )
+  )
+    return "Name the affected quantity explicitly.";
+  if (
+    /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:more|extra|additional) (?:episodes?|videos?|designs?|revisions?|rounds?|posts?)\b/i.test(
+      s,
+    )
+  )
+    return "Confirm the new total before adding extra work.";
   const invalid = dateRisk(s);
   if (invalid) return invalid;
   if (
@@ -400,7 +435,7 @@ function riskFor(s: string) {
 const operationRe =
   /^(?:(?:please|actually|and|we need to|we want to)[,\s]+)*(remove|drop|disable|exclude|replace|modify|change|update|retain|keep|add|include)\s+/i;
 function target(q: string) {
-  return q
+  return (removalTarget(q) || q)
     .toLowerCase()
     .replace(operationRe, "")
     .replace(/^(?:no|without|do not include)\s+/, "")
@@ -411,6 +446,7 @@ function target(q: string) {
 }
 
 function identity(q: string, t: Topic, choice: string) {
+  if (removalTarget(q)) q = target(q);
   if (choice)
     return ["wait", "continue"].includes(choice) ? "late" : "handover";
   if (t === "Pages") {
@@ -666,7 +702,9 @@ export function fact(
   );
   const contentHeading = headingLower === "content";
 
-  const operation = quote.match(operationRe)?.[1].toLowerCase();
+  const operation = removalTarget(quote)
+    ? "remove"
+    : quote.match(operationRe)?.[1].toLowerCase();
   const removal =
     !!operation && ["remove", "exclude", "drop", "disable"].includes(operation);
   let topic: Topic = override || (removal ? "Constraint" : classify(quote));
@@ -681,8 +719,16 @@ export function fact(
       topic = "Feature";
   }
 
-  const choice = excludedHeading || topic === "Deadline" ? "" : policy(quote);
-  const neg = removal || excludedHeading || negative.test(context || quote);
+  const choice =
+    excludedHeading || topic === "Deadline" || removal || terms(quote).length
+      ? ""
+      : policy(quote);
+  const neg =
+    removal ||
+    excludedHeading ||
+    negative.test(
+      (context || quote).replace(/\bno (?:more|less) than\b/gi, ""),
+    );
   const restricted =
     context !== quote &&
     /\b(only|unless|except|maximum|minimum|up to|at most|at least)\b/i.test(
@@ -743,6 +789,68 @@ function splitCompositeParts(
   source: number,
   s: Span,
 ): Fact[] | null {
+  // Never extract a positive fragment from an indirect removal.
+  if (removalTarget(s.quote)) {
+    const join =
+      /\s+(?:and|but)\s+(?=(?:keep|retain|include|add|drop|remove)\s+)/i.exec(
+        s.quote,
+      );
+    if (join && !s.heading && !riskFor(s.quote)) {
+      const end = join.index + join[0].length;
+      const left = s.quote.slice(0, join.index),
+        right = s.quote.slice(end);
+      return [
+        fact(text, source, s.start, left, undefined, false, undefined, left),
+        fact(
+          text,
+          source,
+          s.start + end,
+          right,
+          undefined,
+          false,
+          undefined,
+          right,
+        ),
+      ].map((f) => ({ ...f, context: s.quote }));
+    }
+    return null;
+  }
+  if (terms(s.quote).length) {
+    // Separate independent quantities only where neither clause carries a
+    // shared qualifier. Keep ranges, exceptions and dates intact.
+    if (
+      !s.heading &&
+      !negative.test(s.quote) &&
+      !riskFor(s.quote) &&
+      !/\b(?:only|unless|instead|between|up to|except)\b/i.test(s.quote)
+    ) {
+      const segments = s.quote.split(/\s+(?:and|with)\s+|,\s+/i);
+      if (
+        segments.length > 1 &&
+        segments.every((q) => terms(q).length || cost.test(q))
+      ) {
+        let cursor = 0;
+        return segments.map((q) => {
+          const offset = s.quote.indexOf(q, cursor);
+          cursor = offset + q.length;
+          return {
+            ...fact(
+              text,
+              source,
+              s.start + offset,
+              q,
+              undefined,
+              false,
+              undefined,
+              q,
+            ),
+            context: s.quote,
+          };
+        });
+      }
+    }
+    return null;
+  }
   // A section provides the common role for each noun in a simple list.
   if (
     s.heading &&
@@ -1279,22 +1387,43 @@ function replacementAxis(f: Fact) {
   return replacement ? identity(replacement, "Feature", "") : "";
 }
 
-// A single exclusion can revoke several independent approvals. Keep the
-// whole negative quote for review while comparing each named item.
-function removesListedItem(rule: Fact, item: Fact) {
-  if (!rule.negative || item.negative) return false;
-  const list = rule.quote.replace(
-    /^(?:please\s+)?(?:remove|drop|exclude|disable|no|without|do not include|don['’]t include)\s+/i,
+// Derive from source text again for restored drafts. Never trust stale
+// category or approval flags when deciding what can enter either copy.
+const termCache = new WeakMap<Fact, ReturnType<typeof terms>>();
+function factTerms(f: Fact) {
+  let result = termCache.get(f);
+  if (!result) {
+    result = terms(f.quote);
+    termCache.set(f, result);
+  }
+  return result;
+}
+// Match each named exclusion while retaining the complete negative quotation.
+function namedRemoval(rule: Fact, item: Fact) {
+  const indirect = removalTarget(rule.quote);
+  if ((!rule.negative && !indirect) || item.negative) return false;
+  const name =
+    indirect ||
+    rule.quote.replace(
+      /^(?:please\s+)?(?:remove|drop|exclude|disable|no|without|do not include|don['’]t include)\s+/i,
+      "",
+    );
+  const original = target(item.quote).replace(
+    /^(?:(?:we|i) (?:want|need|require)|please (?:add|include)|build|create|provide|design|deliver|implement|enable) (?:a |an |the )?/i,
     "",
   );
-  if (list === rule.quote) return false;
-  const parts = list.split(/,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+/i);
+  const matches = (part: string) => {
+    const stripped = target(part).replace(/^all (?:the )?/, "");
+    if (stripped === original) return true;
+    // “Drop the illustrations” also reopens “Create six illustrations”.
+    const unit = stripped.replace(/s$/, "");
+    return factTerms(item).some((term) => term.key === "count " + unit);
+  };
   return (
-    parts.length > 1 &&
-    parts.some((part) => target(part) === target(item.quote))
+    matches(name) ||
+    name.split(/,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+/i).some(matches)
   );
 }
-
 export function clashes(a: Fact, b: Fact) {
   if (
     a.id === b.id ||
@@ -1310,7 +1439,22 @@ export function clashes(a: Fact, b: Fact) {
     b.risk.startsWith("Name the affected")
   )
     return false;
-  if (removesListedItem(a, b) || removesListedItem(b, a)) return true;
+  if (namedRemoval(a, b) || namedRemoval(b, a)) return true;
+  const left = factTerms(a),
+    right = factTerms(b);
+  if (left.length && right.length) {
+    for (const x of left)
+      for (const y of right) {
+        if (x.scope && y.scope && x.scope !== y.scope) continue;
+        if (
+          x.key === y.key &&
+          (x.value !== y.value || a.negative !== b.negative)
+        )
+          return true;
+      }
+    return false;
+  }
+
   // Launching on the client's infrastructure does not imply hosting it.
   if (
     (a.axis === "hosting" &&
@@ -1449,6 +1593,7 @@ export function supported(f: Fact) {
     const v = raw.trim();
     if (!v || !f.quote.includes(v)) return false;
     if (v === f.quote) return true;
+    if (factTerms(f).length || removalTarget(f.quote)) return false;
     if (f.operation && !["add", "include"].includes(f.operation)) return false;
     if (
       f.negative ||
@@ -1978,14 +2123,16 @@ export function output(r: Review, check = false) {
             ? [f.topic, other.topic].sort()[0]
             : first.topic;
         pending.add(
-          topic + " conflict · " + (source ? "Reply " + source : "Request"),
+          (factTerms(first)[0]?.label || topic) +
+            " conflict · " +
+            (source ? "Reply " + source : "Request"),
         );
       }
     } else if (f.status === "Pending" || f.status === "Unclear") {
       const label =
         /\bdeposits?\b/i.test(f.quote) && f.topic === "Constraint"
           ? "Deposit rule"
-          : f.topic;
+          : factTerms(f)[0]?.label || f.topic;
       pending.add(label + (f.source ? " · Reply " + f.source : ""));
     }
   }
