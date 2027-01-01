@@ -12,7 +12,11 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 83bf54d](https://github.com/SabharishC98/BriefReady/commit/83bf54d5f3224b9991acc50cdcbed81af473ca68)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 330ef1f](https://github.com/SabharishC98/BriefReady/commit/330ef1fa5216906363e5ee82b9a4e56ef0a9bf68)
+
+Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 191 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+
+### Earlier clipboard checks · 1 January 2027
 
 All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic requests and replies produced [32 clipboard exports](reports/client-replies.json) on the public site. All matched the portable build. Four additional conflict resolutions passed in both copies. The review now handles coordinated removals, retained deadlines, newsletter signup, full-text search and the distinction between launching and hosting.
 
@@ -20,7 +24,7 @@ All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic
 
 The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
 
-Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. The entry screen explains local-only mode and hides the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
+Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. At the time, the public site had no Gemini key. The entry screen explained local-only mode and hid the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
 
 ### Separate local and offline results
 
@@ -117,9 +121,13 @@ Use CHROMIUM_PATH only to select an existing compatible Chromium executable. Omi
 
 ### Data, Gemini and deployment
 
-Data consists of pasted request and reply text. Gemini is the only runtime service integration. No database, account, analytics, remote fonts or automatic messages. Local mode makes no analysis request. The app does not log request bodies. Hosting infrastructure and Google may process metadata or retain data under their own policies.
+Data consists of pasted request and reply text. Gemini and its optional Groq backup are the only external analysis services. No database, account, analytics, remote fonts or automatic messages. Local mode makes no analysis request. The app does not log request bodies. Hosting infrastructure, Google and Groq may process metadata or retain data under their own policies.
 
-For optional assistance, copy .env.example to .env.local and set GEMINI_API_KEY privately. GEMINI_MODEL defaults to gemini-3.1-flash-lite. Rebuild and restart after changing key availability. The generated page receives only an availability flag. Never use a NEXT_PUBLIC_ key. Only **Use Gemini** followed by explicit consent sends the displayed email/phone-masked request to the server and then Google. Replies stay local. Masking is heuristic and can miss identifiers or obscure numbers. Remove sensitive details before sharing. See [Google terms](https://ai.google.dev/gemini-api/terms).
+For optional assistance, copy .env.example to .env.local and set GEMINI_API_KEY privately. GEMINI_MODEL defaults to gemini-3.1-flash-lite. Rebuild and restart after changing key availability. The generated page receives only an availability flag. Never use a NEXT_PUBLIC_ key. Choosing **Use Gemini** and consenting sends the displayed email/phone-masked request to the server and then Google. Replies stay local. Masking is heuristic and can miss identifiers or obscure numbers. Remove sensitive details before sharing. See [Google terms](https://ai.google.dev/gemini-api/terms).
+
+**Optional Groq backup.** Set GROQ_API_KEY alongside GEMINI_API_KEY on the server, then restart development or rebuild production. GROQ_MODEL defaults to openai/gpt-oss-20b and must support Groq strict structured outputs. Keep both keys private. Visitors can always use local review without a key.
+
+Choose **Use Gemini** and review the masked preview. The Gemini-only option never calls Groq. **I agree · Use Gemini with Groq backup** authorizes one additional call with that masked preview if Gemini responds with HTTP 429 or 402. Other errors and failed backup requests return to local review. Both providers share a 14-second server deadline when backup is enabled. Masking is imperfect, so remove sensitive details first. Replies stay local.
 
 The endpoint treats input as untrusted data. It rejects cross-site browser requests, checks consent, validates structured candidates (`category`, `claim`, `quote`, `context`, `polarity`, `certainty`, `relatedDeliverable`), and discards invented quotes. `maskWithMap` maps masked quotes back to exact unmasked source offsets. React renders text, never client HTML. Gemini can suggest structured candidates and categories, but it cannot approve a fact. On missing key, timeout, invalid output or upstream error the local editor remains usable. Consent is a UI control. Public callers can construct requests, so keep the key unset on a public demo unless spend caps and host rate controls are in place.
 

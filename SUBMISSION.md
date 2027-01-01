@@ -28,7 +28,11 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 83bf54d](https://github.com/SabharishC98/BriefReady/commit/83bf54d5f3224b9991acc50cdcbed81af473ca68)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 330ef1f](https://github.com/SabharishC98/BriefReady/commit/330ef1fa5216906363e5ee82b9a4e56ef0a9bf68)
+
+Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 191 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+
+### Earlier clipboard checks · 1 January 2027
 
 All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic requests and replies produced [32 clipboard exports](reports/client-replies.json) on the public site. All matched the portable build. Four additional conflict resolutions passed in both copies. The review now handles coordinated removals, retained deadlines, newsletter signup, full-text search and the distinction between launching and hosting.
 
@@ -36,7 +40,7 @@ All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic
 
 The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
 
-Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. The public site has no Gemini key. The entry screen explains local-only mode and hides the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
+Both browsers passed encrypted recovery, wrong-passphrase, lock, competing-tab, deletion and storage-failure checks. Chrome reported no automated accessibility violations in nine views. At the time, the public site had no Gemini key. The entry screen explained local-only mode and hid the unavailable Gemini action. A separate synthetic API probe checked HTTP 503. Normal review requires no provider call.
 
 ### Separate local and offline results
 
