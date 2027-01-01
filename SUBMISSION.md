@@ -28,7 +28,7 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 1eaa358](https://github.com/SabharishC98/BriefReady/commit/1eaa35802d97b2fec02359640921782045fb7e92)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Earlier release 1eaa358](https://github.com/SabharishC98/BriefReady/commit/1eaa35802d97b2fec02359640921782045fb7e92)
 
 **Start with Review request.** This runs locally without an account, API key or analysis request. In the Studio website example, approve “No online payments.” Both copied documents list the exclusion and omit the tentative blog.
 
@@ -38,7 +38,7 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 | Check | Verified result |
 |---|---|
-| Unit tests and TypeScript | 220/220 passed and type checking passed |
+| Unit tests and TypeScript | 226/226 passed and type checking passed |
 | Scripted proposal audit | 30/30 synthetic journeys passed |
 | Public and portable clipboard comparison | All 80 live Chrome copies matched the archived portable exports across 16 client exchanges. Eight included a final check after resolving changes. |
 | Firefox release checks | 12/12 stress cases passed and encrypted recovery worked. |
@@ -51,7 +51,7 @@ The build window opened 31 December 2026 at 10:00 IST. Freeze code, documentatio
 
 **Check exclusions.** Approve “Add a course catalog. Add search.” Then add “We no longer need the course catalog.” Search stays approved. Dismiss the original catalog request and approve the exclusion before copying.
 
-**Before sharing.** Four additional live scenarios produced 18 clipboard copies outside the archived set. Removing a donor directory preserved search. Changing an animation reopened its duration and revision count. Two cases need manual checks. Both copies kept six lesson plans approved when the client requested ten. Approving a new 50% deposit alongside 70% on delivery produced a 120% schedule without warning. Compare quantities with the latest reply and reconcile payment totals with the client.
+**Quantity and payment checks.** A change from six lesson plans to ten now reopens the count. After dismissing an old 30% deposit, a new 50% deposit alongside 70% on delivery raises a 120% warning. Both copies withhold those payments until the conflict clears. Review unfamiliar units, partial schedules and percentages based on different amounts manually. These checks assume one project total. See [34 clipboard samples](reports/schedules.json) and the [device and pilot checklist](PILOT.md). The PDF records the earlier failures before this fix.
 
 **Try a changed agreement.** Approve “Edit six podcast episodes. Include two rounds of revisions. Budget £1,200.” Add “Make that eight episodes instead of six. Only one round of revisions is included.” Both copies keep the budget while the episode count and revision allowance reopen. Dismiss each old instruction and approve its replacement. The new figures appear in both copies.
 

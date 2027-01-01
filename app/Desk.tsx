@@ -41,6 +41,7 @@ import {
   accepted,
   dated,
   documentFacts,
+  paymentReview,
   acceptance,
   approve,
   reply,
@@ -218,6 +219,7 @@ export default function Desk({
     mark = useRef<HTMLElement>(null);
   const active = r.sources.length > 0,
     approved = accepted(r),
+    schedule = paymentReview(r),
     idFact = r.facts.find((f) => f.id === sel),
     allIssues = issues(r),
     disputes = allIssues.filter((q) => q.kind === "Conflict"),
@@ -553,6 +555,22 @@ export default function Desk({
       status = blocked ? "Conflict" : f.status;
     return (
       <article
+        tabIndex={-1}
+        onClickCapture={(event) => {
+          if (event.detail !== 0) return;
+          const card = event.currentTarget;
+          const index = Array.from(document.querySelectorAll(".fact")).indexOf(
+            card,
+          );
+          requestAnimationFrame(() => {
+            if (document.activeElement !== document.body) return;
+            const cards = document.querySelectorAll<HTMLElement>(".fact");
+            const next = card.isConnected
+              ? card
+              : cards[Math.min(index, cards.length - 1)];
+            (next ?? document.querySelector<HTMLElement>(".desc h2"))?.focus();
+          });
+        }}
         aria-label={f.topic + " · " + f.quote}
         className={"fact " + (sel === f.id ? "chosen" : "")}
         key={f.id}
@@ -586,7 +604,12 @@ export default function Desk({
           </p>
         )}
         {f.risk && <p className="hint">{f.risk}</p>}
-        {blocked && (
+        {blocked && schedule.held.has(f) && (
+          <p className="notice">
+            Payment total exceeds 100%. Confirm the split with the client.
+          </p>
+        )}
+        {blocked && !schedule.held.has(f) && (
           <div className="notice">
             Review both messages. Dismiss the superseded one or keep this
             decision open.
@@ -941,6 +964,13 @@ export default function Desk({
               {service}
             </p>
           )}
+          {schedule.held.size > 0 && (
+            <p role="alert" className="notice">
+              Payments total {schedule.total}%. These terms are excluded from
+              both copies. Ask for a corrected schedule, then add the reply and
+              dismiss outdated terms.
+            </p>
+          )}
           <div className="gridDesk">
             <aside className="panel">
               <div className="row">
@@ -959,6 +989,12 @@ export default function Desk({
                     review
                   </small>
                 </div>
+                {disputes.length > 0 && (
+                  <small>
+                    {disputes.length} open{" "}
+                    {disputes.length === 1 ? "conflict" : "conflicts"}
+                  </small>
+                )}
                 <progress
                   aria-label="Confirmed items"
                   value={approved.length}

@@ -46,11 +46,11 @@ function numeric(s: string): number {
 const countRe = new RegExp(
   "\\b(" +
     number +
-    ")[ -]+(?:(?:podcast|social media|social|blog|monthly|weekly|short|logo|graphic|video|design|instagram|youtube|original|edited|individual|additional|free|included) +){0,3}(episodes?|posters?|flyers?|thumbnails?|designs?|logos?|concepts?|posts?|videos?|clips?|reels?|articles?|newsletters?|illustrations?|banners?|photos?|images?|edits?|rounds?(?: of (?:changes|edits|revisions?|feedback))?|revisions?|revision rounds?)\\b",
+    ")[ -]+(?:(?:podcast|social media|social|blog|monthly|weekly|short|logo|graphic|video|design|instagram|youtube|original|edited|individual|additional|free|included) +){0,3}(lesson plans?|training manuals?|product mockups?|workbooks?|worksheets?|modules?|templates?|guides?|brochures?|slides?|episodes?|posters?|flyers?|thumbnails?|designs?|logos?|concepts?|posts?|videos?|clips?|reels?|articles?|newsletters?|illustrations?|banners?|photos?|images?|edits?|rounds?(?: of (?:changes|edits|revisions?|feedback))?|revisions?|revision rounds?)\\b",
   "gi",
 );
 const updatedCount = new RegExp(
-  "\\b(episodes?|posters?|flyers?|thumbnails?|designs?|logos?|concepts?|posts?|videos?|clips?|reels?|articles?|newsletters?|illustrations?|banners?|photos?|images?|revision rounds?|rounds? of revisions?|revisions?) (?:from " +
+  "\\b(lesson plans?|training manuals?|product mockups?|workbooks?|worksheets?|modules?|templates?|guides?|brochures?|slides?|episodes?|posters?|flyers?|thumbnails?|designs?|logos?|concepts?|posts?|videos?|clips?|reels?|articles?|newsletters?|illustrations?|banners?|photos?|images?|revision rounds?|rounds? of revisions?|revisions?) (?:from " +
     number +
     " )?(?:to|at|is now|are now) (" +
     number +
@@ -172,6 +172,21 @@ export function terms(quote: string): Term[] {
     )
   )
     push("revisions", "Revision allowance", s);
+  if (
+    !result.length &&
+    /^(?:please )?(?:create|design|deliver|write|produce|make|prepare|print|supply|provide|change|increase|reduce|we need)\b/.test(
+      s,
+    )
+  ) {
+    const qty = customQuantity(s);
+    if (qty)
+      push(
+        "count " + qty.unit,
+        "Deliverable count",
+        String(qty.count),
+        "Deliverable",
+      );
+  }
   return result;
 }
 
@@ -190,4 +205,37 @@ export function removalTarget(s: string) {
 }
 export function ambiguousRemoval(s: string) {
   return /\bchanged (?:our|my|their) minds? about\b/i.test(s);
+}
+
+// Match the same unfamiliar plural noun phrase across successive messages.
+// Do not infer what a bare number refers to or match unrelated deliverables.
+const customCount = new RegExp(
+  "\\b(" +
+    number +
+    ") +((?:[a-z-]+ +){0,2}?[a-z-]{2,}s)\\b(?=[,.!?]|$| (?:per|each|instead|for|by|and|with)\\b)",
+  "i",
+);
+export function customQuantity(text: string) {
+  const m = text.toLowerCase().match(customCount);
+  if (
+    !m ||
+    /\b(?:pages|screens|days|weeks|months|years|hours|minutes|seconds|dollars|euros|pounds|and|or|to|of|in|for|by)\b/.test(
+      m[2],
+    )
+  )
+    return;
+  return { unit: m[2], count: numeric(m[1]) };
+}
+
+export function paymentShare(text: string) {
+  const s = text
+    .toLowerCase()
+    .split(/\s+instead of\s+/)[0]
+    .replace(/\bfrom \d+(?:\.\d+)?\s*% to /g, "");
+  if (/\b(?:discount|tax|vat|interest|late fee|cancellation fee)\b/.test(s))
+    return 0;
+  return [...s.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].reduce(
+    (sum, m) => sum + Number(m[1]),
+    0,
+  );
 }

@@ -1,4 +1,10 @@
-import { terms, removalTarget, ambiguousRemoval } from "./terms.ts";
+import {
+  customQuantity,
+  paymentShare,
+  terms,
+  removalTarget,
+  ambiguousRemoval,
+} from "./terms.ts";
 // Pure review model. Offsets always refer to immutable, unmasked source strings.
 export const topics = [
   "Deliverable",
@@ -1442,6 +1448,11 @@ export function clashes(a: Fact, b: Fact) {
   if (namedRemoval(a, b) || namedRemoval(b, a)) return true;
   const left = factTerms(a),
     right = factTerms(b);
+  if (!left.length || !right.length) {
+    const x = customQuantity(a.quote),
+      y = customQuantity(b.quote);
+    if (x && y && x.unit === y.unit && x.count !== y.count) return true;
+  }
   if (left.length && right.length) {
     for (const x of left)
       for (const y of right) {
@@ -1584,7 +1595,37 @@ export function clashes(a: Fact, b: Fact) {
   return false;
 }
 
+// A disputed replacement is not a second instalment. Wait until the
+// reviewer selects one version before testing the whole schedule.
+const schedules = new WeakMap<Review, { total: number; held: Set<Fact> }>();
+export function paymentReview(r: Review) {
+  const cached = schedules.get(r);
+  if (cached) return cached;
+  const items = r.facts.filter(
+    (f) =>
+      f.status !== "Dismissed" &&
+      !f.negative &&
+      !f.risk &&
+      factTerms(f).some(
+        (t) => t.key === "deposit" || t.key.startsWith("payment "),
+      ) &&
+      paymentShare(f.quote) > 0 &&
+      !r.facts.some((b) => clashes(f, b)),
+  );
+  const unique = new Map(
+    items.map((f) => [f.quote.toLowerCase(), paymentShare(f.quote)]),
+  );
+  const total = Number(
+    [...unique.values()].reduce((a, b) => a + b, 0).toFixed(6),
+  );
+  const result = { total, held: new Set(total > 100 ? items : []) };
+  schedules.set(r, result);
+  return result;
+}
+
 export function conflicts(r: Review, f: Fact) {
+  const { held } = paymentReview(r);
+  if (held.has(f)) return [...held].filter((b) => b !== f || held.size === 1);
   return r.facts.filter((b) => clashes(f, b));
 }
 
@@ -1919,7 +1960,19 @@ export function issues(r: Review) {
     });
   }
 
+  const schedule = paymentReview(r);
+  if (schedule.held.size)
+    add(
+      "payment-total",
+      "Payment schedule",
+      "The payments total " +
+        schedule.total +
+        "%. Which milestones should change to bring the total to 100%?",
+      "Constraint",
+      "Conflict",
+    );
   for (const f of active) {
+    if (schedule.held.has(f)) continue;
     const conflict = conflicts(r, f);
     if (conflict.length) {
       for (const other of conflict) {
@@ -2111,7 +2164,11 @@ export function output(r: Review, check = false) {
   // Keep speculative discovery questions in Questions. Never quote
   // disputed or unapproved text in the client-facing exports.
   const pending = new Set<string>();
+  const schedule = paymentReview(r);
+  if (schedule.held.size)
+    pending.add("Payment schedule totals " + schedule.total + "% (over 100%)");
   for (const f of r.facts) {
+    if (schedule.held.has(f)) continue;
     if (f.status === "Dismissed") continue;
     const rivals = conflicts(r, f);
     if (rivals.length) {

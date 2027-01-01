@@ -1,0 +1,206 @@
+[
+  {
+    "name": "Tutor",
+    "stage": "initial",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nProject objective & deliverables\n• Create 6 lesson plans.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Tutor",
+    "stage": "initial",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Create 6 lesson plans.\n[ ] Budget £845."
+  },
+  {
+    "name": "Tutor",
+    "stage": "changed",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nLesson plan count conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Tutor",
+    "stage": "changed",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n\nOPEN DECISIONS\nLesson plan count conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Tutor",
+    "stage": "resolved",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nProject objective & deliverables\n• Make that 10 lesson plans.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Tutor",
+    "stage": "resolved",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n[ ] Make that 10 lesson plans.\n\nACCEPTANCE CHECKS\n• Verify against the client’s reply: “Make that 10 lesson plans.”"
+  },
+  {
+    "name": "Museum",
+    "stage": "initial",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nProject objective & deliverables\n• Prepare 7 exhibit labels.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Museum",
+    "stage": "initial",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Prepare 7 exhibit labels.\n[ ] Budget £845."
+  },
+  {
+    "name": "Museum",
+    "stage": "changed",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nDeliverable count conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Museum",
+    "stage": "changed",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n\nOPEN DECISIONS\nDeliverable count conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Museum",
+    "stage": "resolved",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nProject objective & deliverables\n• Make that 14 exhibit labels.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Museum",
+    "stage": "resolved",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n[ ] Make that 14 exhibit labels.\n\nACCEPTANCE CHECKS\n• Verify against the client’s reply: “Make that 14 exhibit labels.”"
+  },
+  {
+    "name": "Editor",
+    "stage": "initial",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nProject objective & deliverables\n• Write four training manuals.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Editor",
+    "stage": "initial",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Write four training manuals.\n[ ] Budget £845."
+  },
+  {
+    "name": "Editor",
+    "stage": "changed",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nTraining manual count conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Editor",
+    "stage": "changed",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n\nOPEN DECISIONS\nTraining manual count conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Editor",
+    "stage": "resolved",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nProject objective & deliverables\n• Increase training manuals from four to nine.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Editor",
+    "stage": "resolved",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n[ ] Increase training manuals from four to nine.\n\nACCEPTANCE CHECKS\n• Verify against the client’s reply: “Increase training manuals from four to nine.”"
+  },
+  {
+    "name": "Poster",
+    "stage": "initial",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nConstraints\n• Require a 30% deposit.\n• 70% on delivery.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Poster",
+    "stage": "initial",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Require a 30% deposit.\n[ ] 70% on delivery.\n[ ] Budget £845."
+  },
+  {
+    "name": "Poster",
+    "stage": "changed",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nConstraints\n• 70% on delivery.\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nDeposit rule conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Poster",
+    "stage": "changed",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] 70% on delivery.\n[ ] Budget £845.\n\nOPEN DECISIONS\nDeposit rule conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Poster",
+    "stage": "held",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nPayment schedule totals 120% (over 100%) — To be confirmed"
+  },
+  {
+    "name": "Poster",
+    "stage": "held",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n\nOPEN DECISIONS\nPayment schedule totals 120% (over 100%) — To be confirmed"
+  },
+  {
+    "name": "Poster",
+    "stage": "resolved",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nConstraints\n• Change the deposit to 50%.\n• 50% on delivery.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Poster",
+    "stage": "resolved",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n[ ] Change the deposit to 50%.\n[ ] 50% on delivery.\n\nACCEPTANCE CHECKS\n• Verify against the client’s reply: “Change the deposit to 50%.”\n• Verify against the client’s reply: “50% on delivery.”"
+  },
+  {
+    "name": "Bakery",
+    "stage": "initial",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nConstraints\n• 25% upfront.\n• 55% on completion.\n• 20% on approval.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Bakery",
+    "stage": "initial",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] 25% upfront.\n[ ] 55% on completion.\n[ ] 20% on approval.\n[ ] Budget £845."
+  },
+  {
+    "name": "Bakery",
+    "stage": "changed",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nConstraints\n• 55% on completion.\n• 20% on approval.\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nDeposit rule conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Bakery",
+    "stage": "changed",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] 55% on completion.\n[ ] 20% on approval.\n[ ] Budget £845.\n\nOPEN DECISIONS\nDeposit rule conflict · Reply 1 — To be confirmed"
+  },
+  {
+    "name": "Bakery",
+    "stage": "held",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nBudget\n• Budget £845.\n\nOPEN DECISIONS\nPayment schedule totals 115% (over 100%) — To be confirmed"
+  },
+  {
+    "name": "Bakery",
+    "stage": "held",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] Budget £845.\n\nOPEN DECISIONS\nPayment schedule totals 115% (over 100%) — To be confirmed"
+  },
+  {
+    "name": "Bakery",
+    "stage": "resolved",
+    "key": "brief",
+    "copy": "PROJECT BRIEF\n\nConstraints\n• 20% on approval.\n• 40% upfront.\n• 40% on completion.\n\nBudget\n• Budget £845."
+  },
+  {
+    "name": "Bakery",
+    "stage": "resolved",
+    "key": "checklist",
+    "copy": "DELIVERABLES CHECKLIST\n[ ] 20% on approval.\n[ ] Budget £845.\n[ ] 40% upfront.\n[ ] 40% on completion.\n\nACCEPTANCE CHECKS\n• Verify against the client’s reply: “40% upfront.”\n• Verify against the client’s reply: “40% on completion.”"
+  }
+]

@@ -167,3 +167,49 @@ it("keeps tentative payment and cancellation exceptions unconfirmed", () => {
     ),
   ).toHaveLength(0);
 });
+
+it.each([
+  "lesson plans",
+  "training manuals",
+  "product mockups",
+  "ceramic coasters",
+])("replaces %s in both copies", (unit) => {
+  const r = start("Create 6 " + unit + ". Budget £900.");
+  expect(accepted(r)).toHaveLength(2);
+  const next = reply(r, "Make that 10 " + unit + ".");
+  const resolved = approveAvailable(
+    change(next, r.facts[0].id, { status: "Dismissed" }),
+  );
+  for (const check of [false, true]) {
+    expect(output(next, check)).not.toContain("6 " + unit);
+    expect(output(resolved, check)).toContain("10 " + unit);
+    expect(output(resolved, check)).toContain("£900");
+  }
+});
+it("withholds an excessive payment schedule after replacing a deposit", () => {
+  const r = start("Require a 30% deposit. 70% on delivery. Design 4 posters.");
+  const next = approveAvailable(
+    change(reply(r, "Change the deposit to 50%."), r.facts[0].id, {
+      status: "Dismissed",
+    }),
+  );
+  const fixed = approveAvailable(
+    change(reply(next, "50% on delivery."), r.facts[1].id, {
+      status: "Dismissed",
+    }),
+  );
+  for (const check of [false, true]) {
+    expect(output(next, check)).toContain("120%");
+    expect(output(next, check)).not.toMatch(/50%|70%/);
+    expect(output(next, check)).toContain("4 posters");
+    expect(output(fixed, check).match(/50%/g)?.length).toBeGreaterThanOrEqual(
+      2,
+    );
+  }
+});
+it("checks three milestones and allows exact decimal totals", () => {
+  expect(
+    output(start("30% deposit. 45% on approval. 35% on delivery.")),
+  ).toContain("110%");
+  expect(output(start("33.5% deposit. 66.5% on delivery."))).toContain("66.5%");
+});

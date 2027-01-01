@@ -84,6 +84,16 @@ try {
       ),
     );
   }
+  await p.reload({ waitUntil: "networkidle" });
+  await p.addScriptTag({ path: axe });
+  await p
+    .locator("#request")
+    .fill("Design 3 posters. 50% upfront. 70% on delivery.");
+  await button("Review request").click();
+  const warning = p.getByRole("alert").filter({ hasText: "120%" });
+  await warning.waitFor();
+  assert.match(await warning.ariaSnapshot(), /Payments total 120%/);
+  await audit("payment conflict");
   await p.emulateMedia({ forcedColors: "active" });
   await p.setViewportSize({ width: 320, height: 568 });
   await button("Evidence").focus();
