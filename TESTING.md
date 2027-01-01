@@ -4,9 +4,15 @@
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 330ef1f](https://github.com/SabharishC98/BriefReady/commit/330ef1fa5216906363e5ee82b9a4e56ef0a9bf68)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
 
-Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 191 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 194 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+
+The AI endpoint shares a 12-request per minute allowance per public IP across both providers. A second in-memory safeguard limits sustained use to 60 valid requests per hour per IP per running server instance. People sharing Wi-Fi can share an allowance. If throttled, continue with local review immediately. Replies, exports and draft recovery use no AI quota.
+
+### Throttling checks
+
+A live test sent 12 synthetic requests without consent. All returned 400 before provider access. The 13th returned 429 at the firewall. During the block a 375px emulated phone copied a brief with zero POSTs. Selecting the AI option with Groq backup received 429 and opened a usable local checklist. Unit tests cover rolling-window expiry, distinct visitors, parallel admissions and rejected requests reaching neither provider. The browser suite also mocks a 429 with Retry-After.
 
 ### Earlier clipboard checks · 1 January 2027
 

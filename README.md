@@ -12,9 +12,11 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 ## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 330ef1f](https://github.com/SabharishC98/BriefReady/commit/330ef1fa5216906363e5ee82b9a4e56ef0a9bf68)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 85e0317](https://github.com/SabharishC98/BriefReady/commit/85e03175997263ecb544c273bc932dee7ae88cb6)
 
-Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 191 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+Local review remains the default. The production site also offers Gemini and an optional Groq backup with separate consent. The latest suite passed 194 tests. A simulated Gemini HTTP 429 triggered a real Groq call with a masked synthetic request. Six returned quotes matched the source.
+
+The AI endpoint shares a 12-request per minute allowance per public IP across both providers. A second in-memory safeguard limits sustained use to 60 valid requests per hour per IP per running server instance. People sharing Wi-Fi can share an allowance. If throttled, continue with local review immediately. Replies, exports and draft recovery use no AI quota.
 
 ### Earlier clipboard checks · 1 January 2027
 
@@ -118,6 +120,12 @@ Use CHROMIUM_PATH only to select an existing compatible Chromium executable. Omi
 | app/api/extract/route.ts | Optional POST endpoint. Zod request and structured candidate validation, server-side mask, Google Gemini REST call, exact/mapped quote filter, safe error responses |
 | standalone.mjs | esbuild and PostCSS bundle the same client component, CSS and fonts into one offline file |
 | tests and reports | Vitest examples and invariants, Playwright journeys, timestamped output |
+
+### AI quota controls
+
+The Vercel firewall rule **BriefReady AI quota** applies to POST paths starting with /api/extract. Vercel enforces a fixed 60-second window and returns HTTP 429 after 12 requests, including invalid requests. Recreate this rule if moving to a different project. An upstream Gemini quota response can trigger one consented Groq attempt. A BriefReady rate limit cannot trigger either provider.
+
+The route also checks rolling minute and hour windows before calling Gemini. Each server process stores timestamps against keyed hashes of Vercel IPs in a bounded 4,096-entry map. Restarts, scaling and eviction can reset these counters. Self-hosted processes use one shared bucket unless deployed on Vercel. These controls cannot guarantee an account-wide spending ceiling. Set provider spending caps where available.
 
 ### Data, Gemini and deployment
 
