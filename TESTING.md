@@ -1,10 +1,23 @@
-# Test evidence · 31 December 2026 UTC
+# Test evidence · BriefReady
 
 [Judging audit and proposal comparison](JUDGING_AUDIT.md) · [Five-freelancer pilot protocol](PILOT.md)
 
-## Latest verification · 31 December 2026 IST
+## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 2fddb29](https://github.com/SabharishC98/BriefReady/commit/2fddb29b2b6a7508d9d89b3fca9418d9cd0c49e0)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 83bf54d](https://github.com/SabharishC98/BriefReady/commit/83bf54d5f3224b9991acc50cdcbed81af473ca68)
+
+All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic requests and replies produced [32 clipboard exports](reports/client-replies.json) on the public site. All matched the portable build. Four additional conflict resolutions passed in both copies. The review now handles coordinated removals, retained deadlines, newsletter signup, full-text search and the distinction between launching and hosting.
+
+Run `node tests/client-replies.mjs` with URL and CHROMIUM_PATH set as described in the README. The test overwrites the clipboard with synthetic examples. Set COPY_REPORT to a new file path to save the results. It tests 360px touch emulation and 1280px desktop, compares both copies with the visible scope and checks specific required and disputed terms. The report covers the initial and unresolved stages. In separate live checks at 375px, dismissing obsolete claims and approving the revised wording produced the following results.
+
+| Scenario | Confirmed after resolution |
+|---|---|
+| Cycling club | Search and £1,850 retained. Event registration and route maps both excluded. |
+| Publisher | Cover design on 3 June retained once. Print proofs moved from 9 to 12 June. |
+| Theatre | Newsletter signup retained once, analytics excluded and budget revised to £3,200. |
+| Retreat | Launch confirmed while hosting remained excluded. |
+
+### Earlier release · 31 December 2026
 
 The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
 

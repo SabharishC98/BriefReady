@@ -1,0 +1,106 @@
+[
+  {
+    "name": "Tasting room",
+    "text": "Build a winery portal. Add table reservations. Add a newsletter. Budget €4,900.",
+    "answer": "Drop reservations but keep the newsletter. No online payments.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a winery portal.\n\nPages and functionality\n• Add table reservations.\n• Add a newsletter.\n\nBudget\n• Budget €4,900.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a winery portal.\n[ ] Add table reservations.\n[ ] Add a newsletter.\n[ ] Budget €4,900."
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a winery portal.\n\nPages and functionality\n• Add a newsletter.\n\nBudget\n• Budget €4,900.\n\nExclusions\n• No online payments.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a winery portal.\n[ ] Add a newsletter.\n[ ] Budget €4,900.\n\nEXCLUSIONS (VERIFY ABSENT)\n[ ] Verify excluded: No online payments.\n\nACCEPTANCE CHECKS\n• Confirm excluded: “No online payments.”\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed"
+    }
+  },
+  {
+    "name": "Cycling club",
+    "text": "Build a cycling website. Add event registration. Add route maps. Budget £1,850.",
+    "answer": "Remove event registration and route maps. Add search.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a cycling website.\n\nPages and functionality\n• Add event registration.\n• Add route maps.\n\nBudget\n• Budget £1,850.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a cycling website.\n[ ] Add event registration.\n[ ] Add route maps.\n[ ] Budget £1,850."
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a cycling website.\n\nPages and functionality\n• Add search.\n\nBudget\n• Budget £1,850.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a cycling website.\n[ ] Budget £1,850.\n[ ] Add search.\n\nACCEPTANCE CHECKS\n• Verify against the client’s reply: “Add search.”\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed"
+    }
+  },
+  {
+    "name": "Library",
+    "text": "Create a library portal. Add member login. Add full-text search. Budget $5,600.",
+    "answer": "We no longer need member login. Keep full-text search.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Create a library portal.\n\nPages and functionality\n• Add member login.\n• Add full-text search.\n\nBudget\n• Budget $5,600.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Create a library portal.\n[ ] Add member login.\n[ ] Add full-text search.\n[ ] Budget $5,600."
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Create a library portal.\n\nPages and functionality\n• Add full-text search.\n\nBudget\n• Budget $5,600.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Create a library portal.\n[ ] Add full-text search.\n[ ] Budget $5,600.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed"
+    }
+  },
+  {
+    "name": "Ceramics",
+    "text": "Add online booking but no deposits unless orders exceed £250. Budget £3,800. Add a calendar.",
+    "answer": "Remove online booking. Keep the calendar.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nPages and functionality\n• Add online booking\n• Add a calendar.\n\nBudget\n• Budget £3,800.\n\nOPEN DECISIONS\nDeposit rule — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Add online booking\n[ ] Budget £3,800.\n[ ] Add a calendar.\n\nOPEN DECISIONS\nDeposit rule — To be confirmed"
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nPages and functionality\n• Add a calendar.\n\nBudget\n• Budget £3,800.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed\nDeposit rule — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Budget £3,800.\n[ ] Add a calendar.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed\nDeposit rule — To be confirmed"
+    }
+  },
+  {
+    "name": "Publisher",
+    "text": "Cover design due 3 June 2027. Print proofs due 9 June 2027. Budget €950.",
+    "answer": "Move print proofs to 12 June 2027. Keep the cover design date.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nBudget\n• Budget €950.\n\nTimeline\n• Cover design due 3 June 2027.\n• Print proofs due 9 June 2027.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Cover design due 3 June 2027.\n[ ] Print proofs due 9 June 2027.\n[ ] Budget €950."
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nBudget\n• Budget €950.\n\nTimeline\n• Cover design due 3 June 2027.\n\nOPEN DECISIONS\nDeadline conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Cover design due 3 June 2027.\n[ ] Budget €950.\n\nOPEN DECISIONS\nDeadline conflict · Reply 1 — To be confirmed"
+    }
+  },
+  {
+    "name": "Theatre",
+    "text": "Build a theatre website. Add newsletter signup. Add analytics. Budget £2,900.",
+    "answer": "Please remove analytics and keep newsletter signup. Budget is now £3,200.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a theatre website.\n\nPages and functionality\n• Add newsletter signup.\n• Add analytics.\n\nBudget\n• Budget £2,900.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a theatre website.\n[ ] Add newsletter signup.\n[ ] Add analytics.\n[ ] Budget £2,900."
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a theatre website.\n\nPages and functionality\n• Add newsletter signup.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed\nBudget conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a theatre website.\n[ ] Add newsletter signup.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed\nBudget conflict · Reply 1 — To be confirmed"
+    }
+  },
+  {
+    "name": "Florist",
+    "text": "Add checkout. Add card payments. Add a product gallery. Budget $4,000.",
+    "answer": "Do not include checkout or card payments. Keep the product gallery.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nPages and functionality\n• Add checkout.\n• Add card payments.\n• Add a product gallery.\n\nBudget\n• Budget $4,000.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Add checkout.\n[ ] Add card payments.\n[ ] Add a product gallery.\n[ ] Budget $4,000."
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nPages and functionality\n• Add a product gallery.\n\nBudget\n• Budget $4,000.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Add a product gallery.\n[ ] Budget $4,000.\n\nOPEN DECISIONS\nFeature conflict · Reply 1 — To be confirmed"
+    }
+  },
+  {
+    "name": "Retreat",
+    "text": "Build a retreat website. Add a contact form. Deliver files only. No hosting.",
+    "answer": "You must launch the site. Keep the contact form.",
+    "initial": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a retreat website.\n\nPages and functionality\n• Add a contact form.\n\nHandover\n• Deliver files only.\n\nExclusions\n• No hosting.",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a retreat website.\n[ ] Add a contact form.\n[ ] Deliver files only.\n\nEXCLUSIONS (VERIFY ABSENT)\n[ ] Verify excluded: No hosting.\n\nACCEPTANCE CHECKS\n• Verify the file handoff or publishing owner against “Deliver files only.”\n• Confirm excluded: “No hosting.”"
+    },
+    "reply": {
+      "brief": "PROJECT BRIEF\n\nProject objective & deliverables\n• Build a retreat website.\n\nPages and functionality\n• Add a contact form.\n\nExclusions\n• No hosting.\n\nOPEN DECISIONS\nHandover conflict · Reply 1 — To be confirmed",
+      "checklist": "DELIVERABLES CHECKLIST\n[ ] Build a retreat website.\n[ ] Add a contact form.\n\nEXCLUSIONS (VERIFY ABSENT)\n[ ] Verify excluded: No hosting.\n\nACCEPTANCE CHECKS\n• Confirm excluded: “No hosting.”\n\nOPEN DECISIONS\nHandover conflict · Reply 1 — To be confirmed"
+    }
+  }
+]

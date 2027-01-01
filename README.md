@@ -10,9 +10,13 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 [Judging audit and proposal comparison](JUDGING_AUDIT.md) · [Five-freelancer pilot protocol](PILOT.md)
 
-## Latest verification · 31 December 2026 IST
+## Latest verification · 1 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 2fddb29](https://github.com/SabharishC98/BriefReady/commit/2fddb29b2b6a7508d9d89b3fca9418d9cd0c49e0)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 83bf54d](https://github.com/SabharishC98/BriefReady/commit/83bf54d5f3224b9991acc50cdcbed81af473ca68)
+
+All 185 unit tests and 30 scripted proposal journeys passed. Eight new synthetic requests and replies produced [32 clipboard exports](reports/client-replies.json) on the public site. All matched the portable build. Four additional conflict resolutions passed in both copies. The review now handles coordinated removals, retained deadlines, newsletter signup, full-text search and the distinction between launching and hosting.
+
+### Earlier release · 31 December 2026
 
 The public site returned HTTP 200 without sign-in. Chrome passed 14 workflow and 11 stress cases. Firefox passed 11 stress cases. Checks covered touch emulation at 320–390 px, real Chrome clipboard contents and Firefox’s manual copy dialog.
 
