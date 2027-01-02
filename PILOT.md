@@ -1,6 +1,6 @@
 # Five-freelancer pilot · facilitator sheet
 
-**Status: planned. No participants or results yet.** Use synthetic requests only. Ask for consent to record anonymous outcomes. Participation is optional and participants may stop at any point. Do not record names, client data or private conversations.
+**Pilot status — pending. No participant results yet.** Use synthetic requests only. Ask for consent to record anonymous outcomes. Participation is optional and participants may stop at any point. Do not record names, client data or private conversations.
 
 ## Procedure
 
@@ -29,7 +29,7 @@ Report successes over completed tasks per condition, withdrawals, failures, and 
 
 Record the device, operating system, browser and assistive technology version. On a physical phone, open Studio website, approve the payment exclusion and paste both copies into a blank note. Verify that rotation and the on-screen keyboard leave the review actions reachable. Enable recovery with synthetic content, reload, restore and delete.
 
-With NVDA or VoiceOver, navigate headings and skip links, read a source quote, close the dialog and verify focus returns. Apply a contradictory reply. Record whether the conflict and the updated approval count are announced and whether the copied scope matches the review. Record each blocked step and any workaround. These are planned checks.
+With NVDA or VoiceOver, navigate headings and skip links, read a source quote, close the dialog and verify focus returns. Apply a contradictory reply. Record whether the conflict and the updated approval count are announced and whether the copied scope matches the review. Record each blocked step and any workaround. Sabharish confirmed basic phone and screen reader use. Detailed device and speech logs were not provided.
 
 ## Release check for quantities and payments
 

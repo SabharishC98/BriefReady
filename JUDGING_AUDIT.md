@@ -9,7 +9,7 @@
 | Product completeness (25) | Paste a request, approve exact excerpts, compare acceptance scenarios, review a reply and copy both documents. Encrypted draft recovery is optional. |
 | Progress against the original proposal (20) | The table below maps commitments to demonstrations and explicitly identifies the outstanding freelancer study. |
 | Reliability under normal use (20) | Tests cover contradictions, preserved approvals, exact copied text, conditional thresholds, quota failures and concurrent tabs. Complex English still requires judgement. |
-| Usability and real-world fit (20) | Keyboard navigation, touch emulation and automated accessibility checks cover the review flow. Physical devices, screen readers and real quoting outcomes need human evaluation. |
+| Usability and real-world fit (20) | Keyboard navigation, touch emulation and automated accessibility checks cover the review flow. Sabharish confirmed that the workflow worked on a physical phone and with a screen reader. Automated checks used emulation. The real-world pilot remains pending. No time savings are claimed. |
 | Documentation and roadmap (15) | The README covers setup, architecture, privacy and contributions. The report shows both exports. The roadmap below defines acceptance tests. |
 
 ## Try a conditional booking request

@@ -10,9 +10,9 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 [Judging audit and proposal comparison](JUDGING_AUDIT.md) · [Five-freelancer pilot protocol](PILOT.md)
 
-## Latest verification · 1 January 2027 IST
+## Latest verification · 2 January 2027 IST
 
-[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Earlier release 1eaa358](https://github.com/SabharishC98/BriefReady/commit/1eaa35802d97b2fec02359640921782045fb7e92)
+[Open BriefReady](https://briefready-wheat-three.vercel.app) · [Deployed source 4a88c1f](https://github.com/SabharishC98/BriefReady/commit/4a88c1f9f301d8c1c3712442cb1f1e232c22f88b)
 
 **Start with Review request.** This runs locally without an account, API key or analysis request. In the Studio website example, approve “No online payments.” Both copied documents list the exclusion and omit the tentative blog.
 
@@ -35,11 +35,11 @@ A freelancer can paste a request, check what the client actually said and copy a
 
 **Check exclusions.** Approve “Add a course catalog. Add search.” Then add “We no longer need the course catalog.” Search stays approved. Dismiss the original catalog request and approve the exclusion before copying.
 
-**Quantity and payment checks.** A change from six lesson plans to ten now reopens the count. After dismissing an old 30% deposit, a new 50% deposit alongside 70% on delivery raises a 120% warning. Both copies withhold those payments until the conflict clears. Review unfamiliar units, partial schedules and percentages based on different amounts manually. These checks assume one project total. See [34 clipboard samples](reports/schedules.json) and the [device and pilot checklist](PILOT.md). The PDF records the earlier failures before this fix.
+**Quantity and payment checks.** A change from six lesson plans to ten now reopens the count. After dismissing an old 30% deposit, a new 50% deposit alongside 70% on delivery raises a 120% warning. Both copies withhold those payments until the conflict clears. Review unfamiliar units, partial schedules and percentages based on different amounts manually. These checks assume one project total. See [34 clipboard samples](reports/schedules.json) and the [device and pilot checklist](PILOT.md). The final live check covered 34 matching clipboard copies and four more from a combined request.
 
 **Try a changed agreement.** Approve “Edit six podcast episodes. Include two rounds of revisions. Budget £1,200.” Add “Make that eight episodes instead of six. Only one round of revisions is included.” Both copies keep the budget while the episode count and revision allowance reopen. Dismiss each old instruction and approve its replacement. The new figures appear in both copies.
 
-Mobile testing used emulation. Physical phones, screen readers and the five-freelancer pilot remain unverified. Automated results do not measure user outcomes.
+Sabharish confirmed that the workflow worked on a physical phone and with a screen reader. Automated checks used emulation. The real-world pilot remains pending. No time savings are claimed.
 
 Composite extraction checks the gaps between matches and keeps unfamiliar list items available for review. For example, a contact form, donor directory and wheelchair access map can be reviewed independently. After “Remove login.”, dismiss the superseded login decision and approve the removal. Search stays confirmed. Exclusions are listed separately in the checklist.
 
